@@ -1,9 +1,9 @@
 """Draw the integration icon (sun + export arrow stopped by a limit bar).
 
 Writes icon.png (256 px) and icon@2x.png (512 px) with a transparent
-background, as expected by home-assistant/brands.
+background, in the integration brand/ folder (Home Assistant 2026.3+).
 
-Usage: python tools/make_logo.py OUTPUT_DIR
+Usage: python tools/make_logo.py [OUTPUT_DIR]
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def draw() -> Image.Image:
 
 
 def main() -> None:
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else "custom_components/zero_export_limiter/brand")
     out.mkdir(parents=True, exist_ok=True)
     img = draw()
     img.resize((512, 512), Image.LANCZOS).save(out / "icon@2x.png", optimize=True)
