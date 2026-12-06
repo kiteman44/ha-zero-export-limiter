@@ -426,7 +426,9 @@ class InverterSubentryFlow(ConfigSubentryFlow):
         elif unit not in (None, "W"):
             errors[CONF_LIMIT_ENTITY] = "limit_unit"
         current_id = (
-            self._reconfigure_subentry_id if self.source == "reconfigure" else None
+            self._get_reconfigure_subentry().subentry_id
+            if self.source == "reconfigure"
+            else None
         )
         for sub_id, sub in self._get_entry().subentries.items():
             if sub_id != current_id and sub.data.get(CONF_LIMIT_ENTITY) == limit_entity:
@@ -445,10 +447,6 @@ class InverterSubentryFlow(ConfigSubentryFlow):
         if data.get(CONF_MIN_LIMIT) is None:
             data[CONF_MIN_LIMIT] = round(data[CONF_MAX_POWER] * DEFAULT_MIN_LIMIT_RATIO)
         return {k: v for k, v in data.items() if v not in (None, "", [])}
-
-    @property
-    def _reconfigure_subentry_id(self) -> str:
-        return self._get_reconfigure_subentry().subentry_id
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None

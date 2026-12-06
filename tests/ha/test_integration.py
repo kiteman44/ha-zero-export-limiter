@@ -154,6 +154,48 @@ async def test_subentry_add_inverter(hass: HomeAssistant) -> None:
     assert len(entry.runtime_data.inverters) == 2
 
 
+async def test_subentry_reconfigure(hass: HomeAssistant) -> None:
+    _states(hass, 100)
+    entry = await _setup(hass)
+    subentry_id = next(iter(entry.subentries))
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "inverter"),
+        context={"source": "reconfigure", "subentry_id": subentry_id},
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    # its own limit entity is not "already used"
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {**INVERTER, "min_limit": 40, "thresholds": {"down_threshold": 12}},
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    data = entry.subentries[subentry_id].data
+    assert data["min_limit"] == 40
+    assert data["down_threshold"] == 12
+
+
+async def test_options_flow(hass: HomeAssistant) -> None:
+    _states(hass, 100)
+    entry = await _setup(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"grid_mode": "net", "invert": False}
+    )
+    assert result["step_id"] == "grid"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"grid_sensors": [GRID]}
+    )
+    assert result["step_id"] == "settings"
+    settings = {**SETTINGS_INPUT, "regulation": {**SETTINGS_INPUT["regulation"], "margin": 25}}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], settings)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["margin"] == 25
+
+
 # ------------------------------------------------------------------ control
 
 
