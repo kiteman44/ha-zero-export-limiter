@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv*/
+*.egg-info/
+.coverage
+# never commit tokens or local mappings
+*.token
+*token*.txt
+mapping*.json

@@ -1,0 +1,446 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Grid measurement",
+        "description": "How is the power at your grid connection measured? Any meter works (single or three phase).",
+        "data": {
+          "grid_mode": "Grid measurement",
+          "invert": "Invert sign"
+        },
+        "data_description": {
+          "grid_mode": "Signed sensors (+ import, − export), or separate import and export sensors.",
+          "invert": "Enable if your meter reports export as positive."
+        }
+      },
+      "grid": {
+        "title": "Grid sensors",
+        "data": {
+          "grid_sensors": "Grid power sensor(s)",
+          "import_sensors": "Import power sensor(s)",
+          "export_sensors": "Export power sensor(s)"
+        },
+        "data_description": {
+          "grid_sensors": "One sensor, or one per phase: their sum is regulated.",
+          "import_sensors": "Positive values, summed.",
+          "export_sensors": "Positive values, summed."
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Defaults are suited to most installations. Add your inverters afterwards with « Add inverter ».",
+        "sections": {
+          "regulation": {
+            "name": "Regulation",
+            "data": {
+              "margin": "Target margin",
+              "jump": "Change trigger",
+              "period": "Evaluation period",
+              "periodic_deviation": "Periodic deviation",
+              "forced_interval": "Forced evaluation",
+              "initial_delay": "Initial delay",
+              "immediate_export": "Immediate reaction above export of",
+              "immediate_import": "Immediate reaction above import of",
+              "confirm_delay": "Import confirmation",
+              "settle_time": "Settling time"
+            },
+            "data_description": {
+              "margin": "Grid import aimed at in steady state.",
+              "jump": "A new grid value triggers an evaluation if it differs at least this much from the previous one.",
+              "period": "Periodic check interval.",
+              "periodic_deviation": "The periodic check acts when |grid − margin| reaches this value.",
+              "forced_interval": "Evaluate at least this often while inverters produce.",
+              "initial_delay": "Wait before acting, to let measurements settle.",
+              "immediate_export": "No initial delay above this export.",
+              "immediate_import": "No initial delay above this import.",
+              "confirm_delay": "Before raising, the smallest import over this window is used (short loads are ignored).",
+              "settle_time": "No raise is sent to an inverter this soon after its last command."
+            }
+          },
+          "safety": {
+            "name": "Safety",
+            "data": {
+              "max_commands": "Max commands per minute and inverter",
+              "stale_timeout": "Grid sensor lost after",
+              "failsafe_action": "If the grid sensor is lost",
+              "fallback_percent": "Fallback limit",
+              "stop_action": "When the integration stops",
+              "start_mode": "Initial mode"
+            },
+            "data_description": {
+              "max_commands": "Runaway protection (6 recommended).",
+              "stale_timeout": "Without a new report for this long, the grid sensor is considered unavailable.",
+              "failsafe_action": "Limits are frozen until the delay above, then this action is applied.",
+              "fallback_percent": "Percentage of each inverter's maximum, never below its minimum limit.",
+              "stop_action": "Applied when Home Assistant stops, the regulation is switched off or observation mode is selected.",
+              "start_mode": "Observation computes and logs without sending anything."
+            }
+          },
+          "advanced": {
+            "name": "Advanced: efficiency",
+            "data": {
+              "eta_default": "Default efficiency",
+              "eta_min": "Minimum efficiency",
+              "eta_max": "Maximum efficiency",
+              "dc_min": "Minimum DC power for the estimate"
+            },
+            "data_description": {
+              "eta_default": "Used when DC power is too low or unknown.",
+              "eta_min": "Lower bound of the AC/DC estimate.",
+              "eta_max": "Upper bound of the AC/DC estimate.",
+              "dc_min": "Below it the default efficiency is used."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "sensor_required": "Select at least one sensor.",
+      "not_power_unit": "The sensor must be in W or kW.",
+      "eta_bounds": "Minimum efficiency must not exceed maximum."
+    },
+    "abort": {
+      "already_configured": "Already configured.",
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Grid measurement",
+        "description": "How is the power at your grid connection measured? Any meter works (single or three phase).",
+        "data": {
+          "grid_mode": "Grid measurement",
+          "invert": "Invert sign"
+        },
+        "data_description": {
+          "grid_mode": "Signed sensors (+ import, − export), or separate import and export sensors.",
+          "invert": "Enable if your meter reports export as positive."
+        }
+      },
+      "grid": {
+        "title": "Grid sensors",
+        "data": {
+          "grid_sensors": "Grid power sensor(s)",
+          "import_sensors": "Import power sensor(s)",
+          "export_sensors": "Export power sensor(s)"
+        },
+        "data_description": {
+          "grid_sensors": "One sensor, or one per phase: their sum is regulated.",
+          "import_sensors": "Positive values, summed.",
+          "export_sensors": "Positive values, summed."
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Defaults are suited to most installations. Add your inverters afterwards with « Add inverter ».",
+        "sections": {
+          "regulation": {
+            "name": "Regulation",
+            "data": {
+              "margin": "Target margin",
+              "jump": "Change trigger",
+              "period": "Evaluation period",
+              "periodic_deviation": "Periodic deviation",
+              "forced_interval": "Forced evaluation",
+              "initial_delay": "Initial delay",
+              "immediate_export": "Immediate reaction above export of",
+              "immediate_import": "Immediate reaction above import of",
+              "confirm_delay": "Import confirmation",
+              "settle_time": "Settling time"
+            },
+            "data_description": {
+              "margin": "Grid import aimed at in steady state.",
+              "jump": "A new grid value triggers an evaluation if it differs at least this much from the previous one.",
+              "period": "Periodic check interval.",
+              "periodic_deviation": "The periodic check acts when |grid − margin| reaches this value.",
+              "forced_interval": "Evaluate at least this often while inverters produce.",
+              "initial_delay": "Wait before acting, to let measurements settle.",
+              "immediate_export": "No initial delay above this export.",
+              "immediate_import": "No initial delay above this import.",
+              "confirm_delay": "Before raising, the smallest import over this window is used (short loads are ignored).",
+              "settle_time": "No raise is sent to an inverter this soon after its last command."
+            }
+          },
+          "safety": {
+            "name": "Safety",
+            "data": {
+              "max_commands": "Max commands per minute and inverter",
+              "stale_timeout": "Grid sensor lost after",
+              "failsafe_action": "If the grid sensor is lost",
+              "fallback_percent": "Fallback limit",
+              "stop_action": "When the integration stops",
+              "start_mode": "Initial mode"
+            },
+            "data_description": {
+              "max_commands": "Runaway protection (6 recommended).",
+              "stale_timeout": "Without a new report for this long, the grid sensor is considered unavailable.",
+              "failsafe_action": "Limits are frozen until the delay above, then this action is applied.",
+              "fallback_percent": "Percentage of each inverter's maximum, never below its minimum limit.",
+              "stop_action": "Applied when Home Assistant stops, the regulation is switched off or observation mode is selected.",
+              "start_mode": "Observation computes and logs without sending anything."
+            }
+          },
+          "advanced": {
+            "name": "Advanced: efficiency",
+            "data": {
+              "eta_default": "Default efficiency",
+              "eta_min": "Minimum efficiency",
+              "eta_max": "Maximum efficiency",
+              "dc_min": "Minimum DC power for the estimate"
+            },
+            "data_description": {
+              "eta_default": "Used when DC power is too low or unknown.",
+              "eta_min": "Lower bound of the AC/DC estimate.",
+              "eta_max": "Upper bound of the AC/DC estimate.",
+              "dc_min": "Below it the default efficiency is used."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "sensor_required": "Select at least one sensor.",
+      "not_power_unit": "The sensor must be in W or kW.",
+      "eta_bounds": "Minimum efficiency must not exceed maximum."
+    }
+  },
+  "config_subentries": {
+    "inverter": {
+      "initiate_flow": {
+        "user": "Add inverter"
+      },
+      "entry_type": "Inverter",
+      "step": {
+        "user": {
+          "title": "Inverter",
+          "description": "Check that the limit entity is NON-PERSISTENT (e.g. « limit_nonpersistent_absolute » on OpenDTU).",
+          "data": {
+            "name": "Name",
+            "limit_entity": "Non-persistent limit (W)",
+            "max_power": "Maximum power",
+            "min_limit": "Minimum limit",
+            "inputs": "Number of MPPT inputs",
+            "ac_sensor": "AC power",
+            "input_sensors": "Power per input (optional)",
+            "dc_sensor": "Total DC power (optional)",
+            "reachable_sensor": "Reachable (optional)",
+            "producing_sensor": "Producing (optional)"
+          },
+          "data_description": {
+            "limit_entity": "Number entity setting the NON-PERSISTENT power limit in watts. Never use a persistent limit: it wears the inverter's flash memory.",
+            "max_power": "Rated AC power of the inverter.",
+            "min_limit": "Leave empty for 3 % of the maximum.",
+            "inputs": "The limit is split equally between them.",
+            "input_sensors": "One DC sensor per input, in order. Without them the AC power is split equally.",
+            "dc_sensor": "Used to estimate the efficiency.",
+            "reachable_sensor": "Without it, the availability of the limit entity is used.",
+            "producing_sensor": "Without it, AC power above 5 W."
+          },
+          "sections": {
+            "thresholds": {
+              "name": "Thresholds (optional)",
+              "data": {
+                "down_threshold": "Minimum decrease",
+                "up_threshold": "Minimum increase",
+                "saturation_abs": "Saturation margin (W)",
+                "saturation_rel": "Saturation margin (%)"
+              },
+              "data_description": {
+                "down_threshold": "Default 8 W (10 W without per-input sensors).",
+                "up_threshold": "Default 20 W (10 W without per-input sensors).",
+                "saturation_abs": "Default 8 W (15 W without per-input sensors).",
+                "saturation_rel": "A panel is saturated when it produces at least ceiling − max(W, % × ceiling). Default 10 % (12 % without per-input sensors)."
+              },
+              "description": "Leave empty for the defaults."
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Inverter",
+          "description": "Check that the limit entity is NON-PERSISTENT (e.g. « limit_nonpersistent_absolute » on OpenDTU).",
+          "data": {
+            "name": "Name",
+            "limit_entity": "Non-persistent limit (W)",
+            "max_power": "Maximum power",
+            "min_limit": "Minimum limit",
+            "inputs": "Number of MPPT inputs",
+            "ac_sensor": "AC power",
+            "input_sensors": "Power per input (optional)",
+            "dc_sensor": "Total DC power (optional)",
+            "reachable_sensor": "Reachable (optional)",
+            "producing_sensor": "Producing (optional)"
+          },
+          "data_description": {
+            "limit_entity": "Number entity setting the NON-PERSISTENT power limit in watts. Never use a persistent limit: it wears the inverter's flash memory.",
+            "max_power": "Rated AC power of the inverter.",
+            "min_limit": "Leave empty for 3 % of the maximum.",
+            "inputs": "The limit is split equally between them.",
+            "input_sensors": "One DC sensor per input, in order. Without them the AC power is split equally.",
+            "dc_sensor": "Used to estimate the efficiency.",
+            "reachable_sensor": "Without it, the availability of the limit entity is used.",
+            "producing_sensor": "Without it, AC power above 5 W."
+          },
+          "sections": {
+            "thresholds": {
+              "name": "Thresholds (optional)",
+              "data": {
+                "down_threshold": "Minimum decrease",
+                "up_threshold": "Minimum increase",
+                "saturation_abs": "Saturation margin (W)",
+                "saturation_rel": "Saturation margin (%)"
+              },
+              "data_description": {
+                "down_threshold": "Default 8 W (10 W without per-input sensors).",
+                "up_threshold": "Default 20 W (10 W without per-input sensors).",
+                "saturation_abs": "Default 8 W (15 W without per-input sensors).",
+                "saturation_rel": "A panel is saturated when it produces at least ceiling − max(W, % × ceiling). Default 10 % (12 % without per-input sensors)."
+              },
+              "description": "Leave empty for the defaults."
+            }
+          }
+        }
+      },
+      "error": {
+        "persistent_limit": "This looks like a PERSISTENT limit: refused to protect the inverter's flash memory.",
+        "percent_limit": "Limits in % are not supported yet: choose the absolute limit in W.",
+        "limit_unit": "The limit entity must be in W.",
+        "limit_already_used": "This limit entity is already used by another inverter.",
+        "min_max": "The minimum limit must be below the maximum power.",
+        "inputs_mismatch": "Select exactly one sensor per MPPT input."
+      },
+      "abort": {
+        "reconfigure_successful": "Inverter updated."
+      }
+    }
+  },
+  "selector": {
+    "grid_mode": {
+      "options": {
+        "net": "Signed sensor(s): + import, − export",
+        "split": "Separate import and export sensors"
+      }
+    },
+    "failsafe_action": {
+      "options": {
+        "fallback": "Lower to the fallback limit",
+        "freeze": "Keep limits as they are",
+        "max": "Set limits to maximum"
+      }
+    },
+    "stop_action": {
+      "options": {
+        "max": "Set limits to maximum",
+        "keep": "Keep limits as they are"
+      }
+    },
+    "start_mode": {
+      "options": {
+        "observation": "Observation",
+        "active": "Active"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "regulating": "Regulating",
+          "observing": "Observing",
+          "idle": "Idle",
+          "grid_unavailable": "Grid measurement unavailable",
+          "disabled": "Disabled",
+          "rate_limited": "Rate limited"
+        }
+      },
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "production": {
+        "name": "Production"
+      },
+      "limit_reserve": {
+        "name": "Limit reserve"
+      },
+      "surplus": {
+        "name": "Available surplus (minimum)"
+      },
+      "panel_ceiling": {
+        "name": "Panel ceiling"
+      },
+      "last_decision": {
+        "name": "Last decision"
+      },
+      "commands_today": {
+        "name": "Commands today"
+      },
+      "energy_exported_today": {
+        "name": "Energy exported today"
+      },
+      "computed_limit": {
+        "name": "Computed limit"
+      },
+      "tracked_limit": {
+        "name": "Tracked limit"
+      },
+      "saturated_panels": {
+        "name": "Saturated panels"
+      },
+      "efficiency": {
+        "name": "Estimated efficiency"
+      },
+      "last_command": {
+        "name": "Last command"
+      },
+      "commands_last_hour": {
+        "name": "Commands last hour"
+      }
+    },
+    "binary_sensor": {
+      "throttled": {
+        "name": "Throttling"
+      },
+      "active": {
+        "name": "Regulated"
+      },
+      "oscillating": {
+        "name": "Oscillating"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "observation": "Observation",
+          "active": "Active"
+        }
+      }
+    },
+    "switch": {
+      "regulation": {
+        "name": "Regulation"
+      }
+    },
+    "button": {
+      "reset_limits": {
+        "name": "Set limits to maximum"
+      }
+    }
+  },
+  "issues": {
+    "persistent_limit": {
+      "title": "Persistent limit detected",
+      "description": "Inverter {inverter} uses {entity}, which looks like a persistent limit. It is ignored to protect its flash memory. Reconfigure it with the non-persistent limit."
+    },
+    "grid_unavailable": {
+      "title": "Grid measurement lost",
+      "description": "The grid power sensor has not reported for more than 10 minutes. The configured safety action has been applied."
+    }
+  },
+  "exceptions": {
+    "observation_mode": {
+      "message": "Not available in observation mode."
+    }
+  }
+}

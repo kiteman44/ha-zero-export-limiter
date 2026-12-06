@@ -1,0 +1,251 @@
+{
+ "id": "reference",
+ "alias": "Reference zero-export automation (v13)",
+ "description": "Anonymized copy of the reference automation, used as a test oracle.",
+ "triggers": [
+  {
+   "trigger": "state",
+   "entity_id": "sensor.grid_power",
+   "id": "shelly"
+  },
+  {
+   "trigger": "time_pattern",
+   "seconds": "/10",
+   "id": "periodic"
+  }
+ ],
+ "conditions": [
+  {
+   "condition": "template",
+   "value_template": "{{ states(shelly) | is_number }}"
+  },
+  {
+   "condition": "template",
+   "value_template": "{{ (is_state('binary_sensor.inv_a_reachable', 'on')\n    and is_state('binary_sensor.inv_a_producing', 'on'))\n   or (is_state('binary_sensor.inv_b_reachable', 'on')\n    and is_state('binary_sensor.inv_b_producing', 'on'))\n   or (is_state('binary_sensor.inv_c_reachable', 'on')\n    and is_state('binary_sensor.inv_c_producing', 'on')) }}"
+  },
+  {
+   "condition": "template",
+   "value_template": "{% set new_val = states(shelly) | float(0) %} {% set old_val = (trigger.from_state.state | float(new_val))\n   if (trigger.id == 'shelly' and trigger.from_state) else new_val %}\n{{ (trigger.id == 'shelly' and (new_val - old_val) | abs >= 20)\n   or (trigger.id == 'periodic'\n       and ((new_val - marge) | abs >= 40 or now().second % 30 < 10)) }}"
+  }
+ ],
+ "actions": [
+  {
+   "delay": {
+    "seconds": "{% set g = states(shelly) | float(0) %}{{ 0 if g < -150 or g > 1000 else 5 }}"
+   }
+  },
+  {
+   "condition": "template",
+   "value_template": "{{ states(shelly) | is_number }}"
+  },
+  {
+   "variables": {
+    "grid_usage": "{{ states(shelly) | float(0) }}",
+    "ok1600": "{{ is_state('binary_sensor.inv_a_reachable', 'on')\n   and is_state('binary_sensor.inv_a_producing', 'on')\n   and states('number.inv_a_limit') | is_number }}",
+    "old1600": "{{ states('number.inv_a_limit') | float(1600) }}",
+    "max1600": 1600,
+    "min1600": 50,
+    "eta1600": "{% set ac = states('sensor.inv_a_ac') | float(0) %} {% set dc = states('sensor.inv_a_dc') | float(0) %} {{ ([[ac / dc, 0.85] | max, 1] | min) if dc > 50 else 0.95 }}",
+    "ch1600": "{{ [states('sensor.inv_a_in1_power') | float(0) * eta1600,\n    states('sensor.inv_a_in2_power') | float(0) * eta1600,\n    states('sensor.inv_a_in3_power') | float(0) * eta1600,\n    states('sensor.inv_a_in4_power') | float(0) * eta1600] }}",
+    "ok1000": "{{ is_state('binary_sensor.inv_b_reachable', 'on')\n   and is_state('binary_sensor.inv_b_producing', 'on')\n   and states('number.inv_b_limit') | is_number }}",
+    "old1000": "{{ states('number.inv_b_limit') | float(1000) }}",
+    "max1000": 1000,
+    "min1000": 30,
+    "eta1000": "{% set ac = states('sensor.inv_b_ac') | float(0) %} {% set dc = states('sensor.inv_b_dc') | float(0) %} {{ ([[ac / dc, 0.85] | max, 1] | min) if dc > 50 else 0.95 }}",
+    "ch1000": "{{ [states('sensor.inv_b_in1_power') | float(0) * eta1000,\n    states('sensor.inv_b_in2_power') | float(0) * eta1000] }}",
+    "ok500": "{{ is_state('binary_sensor.inv_c_reachable', 'on')\n   and is_state('binary_sensor.inv_c_producing', 'on')\n   and states('number.inv_c_limit') | is_number }}",
+    "old500": "{{ states('number.inv_c_limit') | float(500) }}",
+    "max500": 500,
+    "min500": 15,
+    "p500": "{{ states('sensor.inv_c_ac') | float(0) }}"
+   }
+  },
+  {
+   "variables": {
+    "sat1600": "{% set cap = old1600 / 4 %}\n{{ (ch1600 | select('>=', cap - ([8, cap * 0.1] | max)) | list | count) if ok1600 else 0 }}",
+    "sat1000": "{% set cap = old1000 / 2 %}\n{{ (ch1000 | select('>=', cap - ([8, cap * 0.1] | max)) | list | count) if ok1000 else 0 }}",
+    "sat500": "{{ 1 if ok500 and p500 >= old500 - ([15, old500 * 0.12] | max) else 0 }}",
+    "n_sat": "{{ sat1600 + sat1000 + sat500 }}"
+   }
+  },
+  {
+   "choose": [
+    {
+     "conditions": [
+      {
+       "condition": "template",
+       "value_template": "{{ grid_usage < 0 }}"
+      }
+     ],
+     "sequence": [
+      {
+       "variables": {
+        "c": "{% set s = ((ch1600 if ok1600 else []) + (ch1000 if ok1000 else [])\n              + ([p500] if ok500 else [])) | sort %}\n{% set n = s | count %} {% set T = (s | sum) + grid_usage - marge %}\n{% set ns = namespace(c=none, acc=0) %} {% for i in range(n) %}\n  {% if ns.c is none %}\n    {% set c = (T - ns.acc) / (n - i) %}\n    {% if c <= s[i] %}{% set ns.c = c %}{% endif %}\n    {% set ns.acc = ns.acc + s[i] %}\n  {% endif %}\n{% endfor %} {{ ns.c if ns.c is not none else (s[-1] if n > 0 else 0) }}",
+        "new1600": "{% set v = [[4 * c, max1600] | min, min1600] | max %} {{ [v, old1600] | min | round(0) }}",
+        "new1000": "{% set v = [[2 * c, max1000] | min, min1000] | max %} {{ [v, old1000] | min | round(0) }}",
+        "new500": "{% set v = [[c, max500] | min, min500] | max %} {{ [v, old500] | min | round(0) }}"
+       }
+      },
+      {
+       "if": [
+        {
+         "condition": "template",
+         "value_template": "{{ ok1600 and old1600 - new1600 >= 8 }}"
+        }
+       ],
+       "then": [
+        {
+         "action": "number.set_value",
+         "target": {
+          "entity_id": "number.inv_a_limit"
+         },
+         "data": {
+          "value": "{{ new1600 }}"
+         }
+        }
+       ]
+      },
+      {
+       "if": [
+        {
+         "condition": "template",
+         "value_template": "{{ ok1000 and old1000 - new1000 >= 8 }}"
+        }
+       ],
+       "then": [
+        {
+         "action": "number.set_value",
+         "target": {
+          "entity_id": "number.inv_b_limit"
+         },
+         "data": {
+          "value": "{{ new1000 }}"
+         }
+        }
+       ]
+      },
+      {
+       "if": [
+        {
+         "condition": "template",
+         "value_template": "{{ ok500 and old500 - new500 >= 10 }}"
+        }
+       ],
+       "then": [
+        {
+         "action": "number.set_value",
+         "target": {
+          "entity_id": "number.inv_c_limit"
+         },
+         "data": {
+          "value": "{{ new500 }}"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "conditions": [
+      {
+       "condition": "template",
+       "value_template": "{{ grid_usage - marge > 0 and n_sat > 0 }}"
+      }
+     ],
+     "sequence": [
+      {
+       "delay": {
+        "seconds": 5
+       }
+      },
+      {
+       "condition": "template",
+       "value_template": "{{ states(shelly) | is_number }}"
+      },
+      {
+       "variables": {
+        "need": "{{ ([grid_usage, states(shelly) | float(0)] | min) - marge }}"
+       }
+      },
+      {
+       "condition": "template",
+       "value_template": "{{ need > 0 }}"
+      },
+      {
+       "variables": {
+        "dc": "{{ need / n_sat }}",
+        "new1600": "{{ [[old1600 + 4 * dc, max1600] | min, min1600] | max | round(0) }}",
+        "new1000": "{{ [[old1000 + 2 * dc, max1000] | min, min1000] | max | round(0) }}",
+        "new500": "{{ [[old500 + dc, max500] | min, min500] | max | round(0) }}"
+       }
+      },
+      {
+       "if": [
+        {
+         "condition": "template",
+         "value_template": "{{ ok1600 and sat1600 > 0 and new1600 - old1600 >= 20 }}"
+        }
+       ],
+       "then": [
+        {
+         "action": "number.set_value",
+         "target": {
+          "entity_id": "number.inv_a_limit"
+         },
+         "data": {
+          "value": "{{ new1600 }}"
+         }
+        }
+       ]
+      },
+      {
+       "if": [
+        {
+         "condition": "template",
+         "value_template": "{{ ok1000 and sat1000 > 0 and new1000 - old1000 >= 20 }}"
+        }
+       ],
+       "then": [
+        {
+         "action": "number.set_value",
+         "target": {
+          "entity_id": "number.inv_b_limit"
+         },
+         "data": {
+          "value": "{{ new1000 }}"
+         }
+        }
+       ]
+      },
+      {
+       "if": [
+        {
+         "condition": "template",
+         "value_template": "{{ ok500 and sat500 > 0 and new500 - old500 >= 10 }}"
+        }
+       ],
+       "then": [
+        {
+         "action": "number.set_value",
+         "target": {
+          "entity_id": "number.inv_c_limit"
+         },
+         "data": {
+          "value": "{{ new500 }}"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "variables": {
+  "shelly": "sensor.grid_power",
+  "marge": 15
+ },
+ "mode": "queued",
+ "max": 2,
+ "max_exceeded": "silent"
+}

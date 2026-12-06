@@ -1,0 +1,446 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mesure du réseau",
+        "description": "Comment la puissance au point de raccordement est-elle mesurée ? Tout compteur convient (mono ou triphasé).",
+        "data": {
+          "grid_mode": "Mesure du réseau",
+          "invert": "Inverser le signe"
+        },
+        "data_description": {
+          "grid_mode": "Capteurs signés (+ achat, − injection), ou capteurs d'achat et d'injection séparés.",
+          "invert": "À cocher si votre compteur compte l'injection en positif."
+        }
+      },
+      "grid": {
+        "title": "Capteurs réseau",
+        "data": {
+          "grid_sensors": "Capteur(s) de puissance réseau",
+          "import_sensors": "Capteur(s) de puissance achetée",
+          "export_sensors": "Capteur(s) de puissance injectée"
+        },
+        "data_description": {
+          "grid_sensors": "Un capteur, ou un par phase : c'est leur somme qui est régulée.",
+          "import_sensors": "Valeurs positives, additionnées.",
+          "export_sensors": "Valeurs positives, additionnées."
+        }
+      },
+      "settings": {
+        "title": "Réglages",
+        "description": "Les valeurs par défaut conviennent à la plupart des installations. Ajoutez ensuite vos onduleurs avec « Ajouter un onduleur ».",
+        "sections": {
+          "regulation": {
+            "name": "Régulation",
+            "data": {
+              "margin": "Marge cible",
+              "jump": "Seuil de variation",
+              "period": "Période d'évaluation",
+              "periodic_deviation": "Écart périodique",
+              "forced_interval": "Évaluation forcée",
+              "initial_delay": "Délai initial",
+              "immediate_export": "Réaction immédiate si injection supérieure à",
+              "immediate_import": "Réaction immédiate si achat supérieur à",
+              "confirm_delay": "Confirmation d'achat",
+              "settle_time": "Temps de stabilisation"
+            },
+            "data_description": {
+              "margin": "Achat visé en régime établi.",
+              "jump": "Une nouvelle valeur réseau déclenche un calcul si elle diffère au moins de ceci de la précédente.",
+              "period": "Intervalle de vérification périodique.",
+              "periodic_deviation": "La vérification périodique agit quand |réseau − marge| atteint cette valeur.",
+              "forced_interval": "Évaluer au moins à cette fréquence tant que les onduleurs produisent.",
+              "initial_delay": "Attente avant d'agir, pour laisser les mesures se stabiliser.",
+              "immediate_export": "Pas de délai initial au-delà de cette injection.",
+              "immediate_import": "Pas de délai initial au-delà de cet achat.",
+              "confirm_delay": "Avant une hausse, on retient le plus petit achat sur cette durée (les charges brèves sont ignorées).",
+              "settle_time": "Aucune hausse n'est envoyée à un onduleur moins de ce délai après sa dernière commande."
+            }
+          },
+          "safety": {
+            "name": "Sécurité",
+            "data": {
+              "max_commands": "Commandes max par minute et par onduleur",
+              "stale_timeout": "Capteur réseau perdu après",
+              "failsafe_action": "Si le capteur réseau est perdu",
+              "fallback_percent": "Limite de repli",
+              "stop_action": "À l'arrêt de l'intégration",
+              "start_mode": "Mode initial"
+            },
+            "data_description": {
+              "max_commands": "Anti-emballement (6 recommandé).",
+              "stale_timeout": "Sans nouvelle valeur pendant cette durée, le capteur réseau est considéré indisponible.",
+              "failsafe_action": "Les limites sont gelées jusqu'au délai ci-dessus, puis cette action est appliquée.",
+              "fallback_percent": "Pourcentage du max de chaque onduleur, jamais sous sa limite min.",
+              "stop_action": "Appliqué à l'arrêt de Home Assistant, à la coupure de la régulation ou au passage en observation.",
+              "start_mode": "L'observation calcule et journalise sans rien envoyer."
+            }
+          },
+          "advanced": {
+            "name": "Avancé : rendement",
+            "data": {
+              "eta_default": "Rendement par défaut",
+              "eta_min": "Rendement minimal",
+              "eta_max": "Rendement maximal",
+              "dc_min": "Puissance DC minimale pour l'estimation"
+            },
+            "data_description": {
+              "eta_default": "Utilisé si la puissance DC est trop faible ou inconnue.",
+              "eta_min": "Borne basse de l'estimation AC/DC.",
+              "eta_max": "Borne haute de l'estimation AC/DC.",
+              "dc_min": "En dessous, le rendement par défaut est utilisé."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "sensor_required": "Sélectionnez au moins un capteur.",
+      "not_power_unit": "Le capteur doit être en W ou kW.",
+      "eta_bounds": "Le rendement min ne doit pas dépasser le max."
+    },
+    "abort": {
+      "already_configured": "Déjà configuré.",
+      "single_instance_allowed": "Déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Mesure du réseau",
+        "description": "Comment la puissance au point de raccordement est-elle mesurée ? Tout compteur convient (mono ou triphasé).",
+        "data": {
+          "grid_mode": "Mesure du réseau",
+          "invert": "Inverser le signe"
+        },
+        "data_description": {
+          "grid_mode": "Capteurs signés (+ achat, − injection), ou capteurs d'achat et d'injection séparés.",
+          "invert": "À cocher si votre compteur compte l'injection en positif."
+        }
+      },
+      "grid": {
+        "title": "Capteurs réseau",
+        "data": {
+          "grid_sensors": "Capteur(s) de puissance réseau",
+          "import_sensors": "Capteur(s) de puissance achetée",
+          "export_sensors": "Capteur(s) de puissance injectée"
+        },
+        "data_description": {
+          "grid_sensors": "Un capteur, ou un par phase : c'est leur somme qui est régulée.",
+          "import_sensors": "Valeurs positives, additionnées.",
+          "export_sensors": "Valeurs positives, additionnées."
+        }
+      },
+      "settings": {
+        "title": "Réglages",
+        "description": "Les valeurs par défaut conviennent à la plupart des installations. Ajoutez ensuite vos onduleurs avec « Ajouter un onduleur ».",
+        "sections": {
+          "regulation": {
+            "name": "Régulation",
+            "data": {
+              "margin": "Marge cible",
+              "jump": "Seuil de variation",
+              "period": "Période d'évaluation",
+              "periodic_deviation": "Écart périodique",
+              "forced_interval": "Évaluation forcée",
+              "initial_delay": "Délai initial",
+              "immediate_export": "Réaction immédiate si injection supérieure à",
+              "immediate_import": "Réaction immédiate si achat supérieur à",
+              "confirm_delay": "Confirmation d'achat",
+              "settle_time": "Temps de stabilisation"
+            },
+            "data_description": {
+              "margin": "Achat visé en régime établi.",
+              "jump": "Une nouvelle valeur réseau déclenche un calcul si elle diffère au moins de ceci de la précédente.",
+              "period": "Intervalle de vérification périodique.",
+              "periodic_deviation": "La vérification périodique agit quand |réseau − marge| atteint cette valeur.",
+              "forced_interval": "Évaluer au moins à cette fréquence tant que les onduleurs produisent.",
+              "initial_delay": "Attente avant d'agir, pour laisser les mesures se stabiliser.",
+              "immediate_export": "Pas de délai initial au-delà de cette injection.",
+              "immediate_import": "Pas de délai initial au-delà de cet achat.",
+              "confirm_delay": "Avant une hausse, on retient le plus petit achat sur cette durée (les charges brèves sont ignorées).",
+              "settle_time": "Aucune hausse n'est envoyée à un onduleur moins de ce délai après sa dernière commande."
+            }
+          },
+          "safety": {
+            "name": "Sécurité",
+            "data": {
+              "max_commands": "Commandes max par minute et par onduleur",
+              "stale_timeout": "Capteur réseau perdu après",
+              "failsafe_action": "Si le capteur réseau est perdu",
+              "fallback_percent": "Limite de repli",
+              "stop_action": "À l'arrêt de l'intégration",
+              "start_mode": "Mode initial"
+            },
+            "data_description": {
+              "max_commands": "Anti-emballement (6 recommandé).",
+              "stale_timeout": "Sans nouvelle valeur pendant cette durée, le capteur réseau est considéré indisponible.",
+              "failsafe_action": "Les limites sont gelées jusqu'au délai ci-dessus, puis cette action est appliquée.",
+              "fallback_percent": "Pourcentage du max de chaque onduleur, jamais sous sa limite min.",
+              "stop_action": "Appliqué à l'arrêt de Home Assistant, à la coupure de la régulation ou au passage en observation.",
+              "start_mode": "L'observation calcule et journalise sans rien envoyer."
+            }
+          },
+          "advanced": {
+            "name": "Avancé : rendement",
+            "data": {
+              "eta_default": "Rendement par défaut",
+              "eta_min": "Rendement minimal",
+              "eta_max": "Rendement maximal",
+              "dc_min": "Puissance DC minimale pour l'estimation"
+            },
+            "data_description": {
+              "eta_default": "Utilisé si la puissance DC est trop faible ou inconnue.",
+              "eta_min": "Borne basse de l'estimation AC/DC.",
+              "eta_max": "Borne haute de l'estimation AC/DC.",
+              "dc_min": "En dessous, le rendement par défaut est utilisé."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "sensor_required": "Sélectionnez au moins un capteur.",
+      "not_power_unit": "Le capteur doit être en W ou kW.",
+      "eta_bounds": "Le rendement min ne doit pas dépasser le max."
+    }
+  },
+  "config_subentries": {
+    "inverter": {
+      "initiate_flow": {
+        "user": "Ajouter un onduleur"
+      },
+      "entry_type": "Onduleur",
+      "step": {
+        "user": {
+          "title": "Onduleur",
+          "description": "Vérifiez que l'entité limite est NON PERSISTANTE (par ex. « limit_nonpersistent_absolute » sur OpenDTU).",
+          "data": {
+            "name": "Nom",
+            "limit_entity": "Limite non persistante (W)",
+            "max_power": "Puissance max",
+            "min_limit": "Limite min",
+            "inputs": "Nombre d'entrées MPPT",
+            "ac_sensor": "Puissance AC",
+            "input_sensors": "Puissance par entrée (optionnel)",
+            "dc_sensor": "Puissance DC totale (optionnel)",
+            "reachable_sensor": "Joignable (optionnel)",
+            "producing_sensor": "Produit (optionnel)"
+          },
+          "data_description": {
+            "limit_entity": "Entité number qui fixe la limite NON PERSISTANTE en watts. N'utilisez jamais une limite persistante : elle use la mémoire flash de l'onduleur.",
+            "max_power": "Puissance AC nominale de l'onduleur.",
+            "min_limit": "Laisser vide pour 3 % du max.",
+            "inputs": "La limite est répartie à parts égales entre elles.",
+            "input_sensors": "Un capteur DC par entrée, dans l'ordre. Sans eux, la puissance AC est répartie à parts égales.",
+            "dc_sensor": "Sert à estimer le rendement.",
+            "reachable_sensor": "Sinon, la disponibilité de l'entité limite est utilisée.",
+            "producing_sensor": "Sinon, puissance AC supérieure à 5 W."
+          },
+          "sections": {
+            "thresholds": {
+              "name": "Seuils (optionnel)",
+              "data": {
+                "down_threshold": "Baisse minimale",
+                "up_threshold": "Hausse minimale",
+                "saturation_abs": "Marge de saturation (W)",
+                "saturation_rel": "Marge de saturation (%)"
+              },
+              "data_description": {
+                "down_threshold": "Défaut 8 W (10 W sans capteurs par entrée).",
+                "up_threshold": "Défaut 20 W (10 W sans capteurs par entrée).",
+                "saturation_abs": "Défaut 8 W (15 W sans capteurs par entrée).",
+                "saturation_rel": "Un panneau est saturé s'il produit au moins plafond − max(W ; % × plafond). Défaut 10 % (12 % sans capteurs par entrée)."
+              },
+              "description": "Laisser vide pour les valeurs par défaut."
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Onduleur",
+          "description": "Vérifiez que l'entité limite est NON PERSISTANTE (par ex. « limit_nonpersistent_absolute » sur OpenDTU).",
+          "data": {
+            "name": "Nom",
+            "limit_entity": "Limite non persistante (W)",
+            "max_power": "Puissance max",
+            "min_limit": "Limite min",
+            "inputs": "Nombre d'entrées MPPT",
+            "ac_sensor": "Puissance AC",
+            "input_sensors": "Puissance par entrée (optionnel)",
+            "dc_sensor": "Puissance DC totale (optionnel)",
+            "reachable_sensor": "Joignable (optionnel)",
+            "producing_sensor": "Produit (optionnel)"
+          },
+          "data_description": {
+            "limit_entity": "Entité number qui fixe la limite NON PERSISTANTE en watts. N'utilisez jamais une limite persistante : elle use la mémoire flash de l'onduleur.",
+            "max_power": "Puissance AC nominale de l'onduleur.",
+            "min_limit": "Laisser vide pour 3 % du max.",
+            "inputs": "La limite est répartie à parts égales entre elles.",
+            "input_sensors": "Un capteur DC par entrée, dans l'ordre. Sans eux, la puissance AC est répartie à parts égales.",
+            "dc_sensor": "Sert à estimer le rendement.",
+            "reachable_sensor": "Sinon, la disponibilité de l'entité limite est utilisée.",
+            "producing_sensor": "Sinon, puissance AC supérieure à 5 W."
+          },
+          "sections": {
+            "thresholds": {
+              "name": "Seuils (optionnel)",
+              "data": {
+                "down_threshold": "Baisse minimale",
+                "up_threshold": "Hausse minimale",
+                "saturation_abs": "Marge de saturation (W)",
+                "saturation_rel": "Marge de saturation (%)"
+              },
+              "data_description": {
+                "down_threshold": "Défaut 8 W (10 W sans capteurs par entrée).",
+                "up_threshold": "Défaut 20 W (10 W sans capteurs par entrée).",
+                "saturation_abs": "Défaut 8 W (15 W sans capteurs par entrée).",
+                "saturation_rel": "Un panneau est saturé s'il produit au moins plafond − max(W ; % × plafond). Défaut 10 % (12 % sans capteurs par entrée)."
+              },
+              "description": "Laisser vide pour les valeurs par défaut."
+            }
+          }
+        }
+      },
+      "error": {
+        "persistent_limit": "Ceci ressemble à une limite PERSISTANTE : refusée pour protéger la mémoire flash de l'onduleur.",
+        "percent_limit": "Les limites en % ne sont pas encore prises en charge : choisissez la limite absolue en W.",
+        "limit_unit": "L'entité limite doit être en W.",
+        "limit_already_used": "Cette entité limite est déjà utilisée par un autre onduleur.",
+        "min_max": "La limite min doit être inférieure à la puissance max.",
+        "inputs_mismatch": "Sélectionnez exactement un capteur par entrée MPPT."
+      },
+      "abort": {
+        "reconfigure_successful": "Onduleur mis à jour."
+      }
+    }
+  },
+  "selector": {
+    "grid_mode": {
+      "options": {
+        "net": "Capteur(s) signé(s) : + achat, − injection",
+        "split": "Capteurs d'achat et d'injection séparés"
+      }
+    },
+    "failsafe_action": {
+      "options": {
+        "fallback": "Descendre à la limite de repli",
+        "freeze": "Laisser les limites telles quelles",
+        "max": "Remettre les limites au max"
+      }
+    },
+    "stop_action": {
+      "options": {
+        "max": "Remettre les limites au max",
+        "keep": "Laisser les limites telles quelles"
+      }
+    },
+    "start_mode": {
+      "options": {
+        "observation": "Observation",
+        "active": "Actif"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "État",
+        "state": {
+          "regulating": "Régulation",
+          "observing": "Observation",
+          "idle": "En veille",
+          "grid_unavailable": "Mesure réseau indisponible",
+          "disabled": "Désactivée",
+          "rate_limited": "Limitée (anti-emballement)"
+        }
+      },
+      "grid_power": {
+        "name": "Puissance réseau"
+      },
+      "production": {
+        "name": "Production"
+      },
+      "limit_reserve": {
+        "name": "Réserve de limite"
+      },
+      "surplus": {
+        "name": "Surplus disponible (minimal)"
+      },
+      "panel_ceiling": {
+        "name": "Plafond par panneau"
+      },
+      "last_decision": {
+        "name": "Dernière décision"
+      },
+      "commands_today": {
+        "name": "Commandes aujourd'hui"
+      },
+      "energy_exported_today": {
+        "name": "Énergie injectée aujourd'hui"
+      },
+      "computed_limit": {
+        "name": "Limite calculée"
+      },
+      "tracked_limit": {
+        "name": "Limite suivie"
+      },
+      "saturated_panels": {
+        "name": "Panneaux saturés"
+      },
+      "efficiency": {
+        "name": "Rendement estimé"
+      },
+      "last_command": {
+        "name": "Dernière commande"
+      },
+      "commands_last_hour": {
+        "name": "Commandes dernière heure"
+      }
+    },
+    "binary_sensor": {
+      "throttled": {
+        "name": "Bridage actif"
+      },
+      "active": {
+        "name": "Pris en compte"
+      },
+      "oscillating": {
+        "name": "Oscillation"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "observation": "Observation",
+          "active": "Actif"
+        }
+      }
+    },
+    "switch": {
+      "regulation": {
+        "name": "Régulation"
+      }
+    },
+    "button": {
+      "reset_limits": {
+        "name": "Remettre les limites au max"
+      }
+    }
+  },
+  "issues": {
+    "persistent_limit": {
+      "title": "Limite persistante détectée",
+      "description": "L'onduleur {inverter} utilise {entity}, qui ressemble à une limite persistante. Il est ignoré pour protéger sa mémoire flash. Reconfigurez-le avec la limite non persistante."
+    },
+    "grid_unavailable": {
+      "title": "Mesure réseau perdue",
+      "description": "Le capteur de puissance réseau n'a rien remonté depuis plus de 10 minutes. L'action de sécurité configurée a été appliquée."
+    }
+  },
+  "exceptions": {
+    "observation_mode": {
+      "message": "Indisponible en mode observation."
+    }
+  }
+}

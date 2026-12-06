@@ -1,0 +1,446 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Netzmessung",
+        "description": "Wie wird die Leistung am Netzanschluss gemessen? Jeder Zähler funktioniert (ein- oder dreiphasig).",
+        "data": {
+          "grid_mode": "Netzmessung",
+          "invert": "Vorzeichen umkehren"
+        },
+        "data_description": {
+          "grid_mode": "Vorzeichenbehaftete Sensoren (+ Bezug, − Einspeisung) oder getrennte Bezugs- und Einspeisesensoren.",
+          "invert": "Aktivieren, wenn Ihr Zähler die Einspeisung positiv meldet."
+        }
+      },
+      "grid": {
+        "title": "Netzsensoren",
+        "data": {
+          "grid_sensors": "Netzleistungssensor(en)",
+          "import_sensors": "Bezugsleistungssensor(en)",
+          "export_sensors": "Einspeiseleistungssensor(en)"
+        },
+        "data_description": {
+          "grid_sensors": "Ein Sensor oder einer pro Phase: geregelt wird die Summe.",
+          "import_sensors": "Positive Werte, summiert.",
+          "export_sensors": "Positive Werte, summiert."
+        }
+      },
+      "settings": {
+        "title": "Einstellungen",
+        "description": "Die Standardwerte passen für die meisten Anlagen. Fügen Sie danach Ihre Wechselrichter mit « Wechselrichter hinzufügen » hinzu.",
+        "sections": {
+          "regulation": {
+            "name": "Regelung",
+            "data": {
+              "margin": "Zielreserve",
+              "jump": "Änderungsschwelle",
+              "period": "Auswertungsintervall",
+              "periodic_deviation": "Periodische Abweichung",
+              "forced_interval": "Erzwungene Auswertung",
+              "initial_delay": "Anfangsverzögerung",
+              "immediate_export": "Sofortige Reaktion ab Einspeisung von",
+              "immediate_import": "Sofortige Reaktion ab Bezug von",
+              "confirm_delay": "Bezugsbestätigung",
+              "settle_time": "Einschwingzeit"
+            },
+            "data_description": {
+              "margin": "Angestrebter Netzbezug im eingeschwungenen Zustand.",
+              "jump": "Ein neuer Netzwert löst eine Berechnung aus, wenn er mindestens so stark vom vorherigen abweicht.",
+              "period": "Intervall der periodischen Prüfung.",
+              "periodic_deviation": "Die periodische Prüfung greift, wenn |Netz − Reserve| diesen Wert erreicht.",
+              "forced_interval": "Mindestens so oft auswerten, solange die Wechselrichter produzieren.",
+              "initial_delay": "Wartezeit vor dem Eingreifen, damit sich die Messwerte stabilisieren.",
+              "immediate_export": "Keine Anfangsverzögerung oberhalb dieser Einspeisung.",
+              "immediate_import": "Keine Anfangsverzögerung oberhalb dieses Bezugs.",
+              "confirm_delay": "Vor einer Erhöhung wird der kleinste Bezug in diesem Fenster verwendet (kurze Lasten werden ignoriert).",
+              "settle_time": "Keine Erhöhung an einen Wechselrichter so kurz nach seinem letzten Befehl."
+            }
+          },
+          "safety": {
+            "name": "Sicherheit",
+            "data": {
+              "max_commands": "Max. Befehle pro Minute und Wechselrichter",
+              "stale_timeout": "Netzsensor verloren nach",
+              "failsafe_action": "Bei Verlust des Netzsensors",
+              "fallback_percent": "Rückfall-Limit",
+              "stop_action": "Beim Stoppen der Integration",
+              "start_mode": "Anfangsmodus"
+            },
+            "data_description": {
+              "max_commands": "Schutz vor Aufschaukeln (6 empfohlen).",
+              "stale_timeout": "Ohne neuen Wert in dieser Zeit gilt der Netzsensor als nicht verfügbar.",
+              "failsafe_action": "Die Limits werden bis zur obigen Zeit eingefroren, danach wird diese Aktion ausgeführt.",
+              "fallback_percent": "Prozent der Maximalleistung jedes Wechselrichters, nie unter seinem Minimal-Limit.",
+              "stop_action": "Wird beim Beenden von Home Assistant, beim Ausschalten der Regelung oder beim Wechsel in den Beobachtungsmodus angewendet.",
+              "start_mode": "Im Beobachtungsmodus wird berechnet und protokolliert, aber nichts gesendet."
+            }
+          },
+          "advanced": {
+            "name": "Erweitert: Wirkungsgrad",
+            "data": {
+              "eta_default": "Standard-Wirkungsgrad",
+              "eta_min": "Minimaler Wirkungsgrad",
+              "eta_max": "Maximaler Wirkungsgrad",
+              "dc_min": "Minimale DC-Leistung für die Schätzung"
+            },
+            "data_description": {
+              "eta_default": "Wird verwendet, wenn die DC-Leistung zu gering oder unbekannt ist.",
+              "eta_min": "Untergrenze der AC/DC-Schätzung.",
+              "eta_max": "Obergrenze der AC/DC-Schätzung.",
+              "dc_min": "Darunter wird der Standard-Wirkungsgrad verwendet."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "sensor_required": "Mindestens einen Sensor auswählen.",
+      "not_power_unit": "Der Sensor muss in W oder kW messen.",
+      "eta_bounds": "Der minimale Wirkungsgrad darf den maximalen nicht übersteigen."
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet.",
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Netzmessung",
+        "description": "Wie wird die Leistung am Netzanschluss gemessen? Jeder Zähler funktioniert (ein- oder dreiphasig).",
+        "data": {
+          "grid_mode": "Netzmessung",
+          "invert": "Vorzeichen umkehren"
+        },
+        "data_description": {
+          "grid_mode": "Vorzeichenbehaftete Sensoren (+ Bezug, − Einspeisung) oder getrennte Bezugs- und Einspeisesensoren.",
+          "invert": "Aktivieren, wenn Ihr Zähler die Einspeisung positiv meldet."
+        }
+      },
+      "grid": {
+        "title": "Netzsensoren",
+        "data": {
+          "grid_sensors": "Netzleistungssensor(en)",
+          "import_sensors": "Bezugsleistungssensor(en)",
+          "export_sensors": "Einspeiseleistungssensor(en)"
+        },
+        "data_description": {
+          "grid_sensors": "Ein Sensor oder einer pro Phase: geregelt wird die Summe.",
+          "import_sensors": "Positive Werte, summiert.",
+          "export_sensors": "Positive Werte, summiert."
+        }
+      },
+      "settings": {
+        "title": "Einstellungen",
+        "description": "Die Standardwerte passen für die meisten Anlagen. Fügen Sie danach Ihre Wechselrichter mit « Wechselrichter hinzufügen » hinzu.",
+        "sections": {
+          "regulation": {
+            "name": "Regelung",
+            "data": {
+              "margin": "Zielreserve",
+              "jump": "Änderungsschwelle",
+              "period": "Auswertungsintervall",
+              "periodic_deviation": "Periodische Abweichung",
+              "forced_interval": "Erzwungene Auswertung",
+              "initial_delay": "Anfangsverzögerung",
+              "immediate_export": "Sofortige Reaktion ab Einspeisung von",
+              "immediate_import": "Sofortige Reaktion ab Bezug von",
+              "confirm_delay": "Bezugsbestätigung",
+              "settle_time": "Einschwingzeit"
+            },
+            "data_description": {
+              "margin": "Angestrebter Netzbezug im eingeschwungenen Zustand.",
+              "jump": "Ein neuer Netzwert löst eine Berechnung aus, wenn er mindestens so stark vom vorherigen abweicht.",
+              "period": "Intervall der periodischen Prüfung.",
+              "periodic_deviation": "Die periodische Prüfung greift, wenn |Netz − Reserve| diesen Wert erreicht.",
+              "forced_interval": "Mindestens so oft auswerten, solange die Wechselrichter produzieren.",
+              "initial_delay": "Wartezeit vor dem Eingreifen, damit sich die Messwerte stabilisieren.",
+              "immediate_export": "Keine Anfangsverzögerung oberhalb dieser Einspeisung.",
+              "immediate_import": "Keine Anfangsverzögerung oberhalb dieses Bezugs.",
+              "confirm_delay": "Vor einer Erhöhung wird der kleinste Bezug in diesem Fenster verwendet (kurze Lasten werden ignoriert).",
+              "settle_time": "Keine Erhöhung an einen Wechselrichter so kurz nach seinem letzten Befehl."
+            }
+          },
+          "safety": {
+            "name": "Sicherheit",
+            "data": {
+              "max_commands": "Max. Befehle pro Minute und Wechselrichter",
+              "stale_timeout": "Netzsensor verloren nach",
+              "failsafe_action": "Bei Verlust des Netzsensors",
+              "fallback_percent": "Rückfall-Limit",
+              "stop_action": "Beim Stoppen der Integration",
+              "start_mode": "Anfangsmodus"
+            },
+            "data_description": {
+              "max_commands": "Schutz vor Aufschaukeln (6 empfohlen).",
+              "stale_timeout": "Ohne neuen Wert in dieser Zeit gilt der Netzsensor als nicht verfügbar.",
+              "failsafe_action": "Die Limits werden bis zur obigen Zeit eingefroren, danach wird diese Aktion ausgeführt.",
+              "fallback_percent": "Prozent der Maximalleistung jedes Wechselrichters, nie unter seinem Minimal-Limit.",
+              "stop_action": "Wird beim Beenden von Home Assistant, beim Ausschalten der Regelung oder beim Wechsel in den Beobachtungsmodus angewendet.",
+              "start_mode": "Im Beobachtungsmodus wird berechnet und protokolliert, aber nichts gesendet."
+            }
+          },
+          "advanced": {
+            "name": "Erweitert: Wirkungsgrad",
+            "data": {
+              "eta_default": "Standard-Wirkungsgrad",
+              "eta_min": "Minimaler Wirkungsgrad",
+              "eta_max": "Maximaler Wirkungsgrad",
+              "dc_min": "Minimale DC-Leistung für die Schätzung"
+            },
+            "data_description": {
+              "eta_default": "Wird verwendet, wenn die DC-Leistung zu gering oder unbekannt ist.",
+              "eta_min": "Untergrenze der AC/DC-Schätzung.",
+              "eta_max": "Obergrenze der AC/DC-Schätzung.",
+              "dc_min": "Darunter wird der Standard-Wirkungsgrad verwendet."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "sensor_required": "Mindestens einen Sensor auswählen.",
+      "not_power_unit": "Der Sensor muss in W oder kW messen.",
+      "eta_bounds": "Der minimale Wirkungsgrad darf den maximalen nicht übersteigen."
+    }
+  },
+  "config_subentries": {
+    "inverter": {
+      "initiate_flow": {
+        "user": "Wechselrichter hinzufügen"
+      },
+      "entry_type": "Wechselrichter",
+      "step": {
+        "user": {
+          "title": "Wechselrichter",
+          "description": "Prüfen Sie, dass die Limit-Entität NICHT PERSISTENT ist (z. B. « limit_nonpersistent_absolute » bei OpenDTU).",
+          "data": {
+            "name": "Name",
+            "limit_entity": "Nicht persistentes Limit (W)",
+            "max_power": "Maximalleistung",
+            "min_limit": "Minimales Limit",
+            "inputs": "Anzahl MPPT-Eingänge",
+            "ac_sensor": "AC-Leistung",
+            "input_sensors": "Leistung pro Eingang (optional)",
+            "dc_sensor": "Gesamte DC-Leistung (optional)",
+            "reachable_sensor": "Erreichbar (optional)",
+            "producing_sensor": "Produziert (optional)"
+          },
+          "data_description": {
+            "limit_entity": "Number-Entität für das NICHT PERSISTENTE Leistungslimit in Watt. Niemals ein persistentes Limit verwenden: es verschleißt den Flash-Speicher des Wechselrichters.",
+            "max_power": "AC-Nennleistung des Wechselrichters.",
+            "min_limit": "Leer lassen für 3 % des Maximums.",
+            "inputs": "Das Limit wird gleichmäßig auf sie verteilt.",
+            "input_sensors": "Ein DC-Sensor pro Eingang, in Reihenfolge. Ohne sie wird die AC-Leistung gleichmäßig aufgeteilt.",
+            "dc_sensor": "Dient zur Schätzung des Wirkungsgrads.",
+            "reachable_sensor": "Ohne ihn wird die Verfügbarkeit der Limit-Entität verwendet.",
+            "producing_sensor": "Ohne ihn: AC-Leistung über 5 W."
+          },
+          "sections": {
+            "thresholds": {
+              "name": "Schwellen (optional)",
+              "data": {
+                "down_threshold": "Minimale Absenkung",
+                "up_threshold": "Minimale Erhöhung",
+                "saturation_abs": "Sättigungsreserve (W)",
+                "saturation_rel": "Sättigungsreserve (%)"
+              },
+              "data_description": {
+                "down_threshold": "Standard 8 W (10 W ohne Sensoren pro Eingang).",
+                "up_threshold": "Standard 20 W (10 W ohne Sensoren pro Eingang).",
+                "saturation_abs": "Standard 8 W (15 W ohne Sensoren pro Eingang).",
+                "saturation_rel": "Ein Modul ist gesättigt, wenn es mindestens Obergrenze − max(W; % × Obergrenze) liefert. Standard 10 % (12 % ohne Sensoren pro Eingang)."
+              },
+              "description": "Leer lassen für Standardwerte."
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Wechselrichter",
+          "description": "Prüfen Sie, dass die Limit-Entität NICHT PERSISTENT ist (z. B. « limit_nonpersistent_absolute » bei OpenDTU).",
+          "data": {
+            "name": "Name",
+            "limit_entity": "Nicht persistentes Limit (W)",
+            "max_power": "Maximalleistung",
+            "min_limit": "Minimales Limit",
+            "inputs": "Anzahl MPPT-Eingänge",
+            "ac_sensor": "AC-Leistung",
+            "input_sensors": "Leistung pro Eingang (optional)",
+            "dc_sensor": "Gesamte DC-Leistung (optional)",
+            "reachable_sensor": "Erreichbar (optional)",
+            "producing_sensor": "Produziert (optional)"
+          },
+          "data_description": {
+            "limit_entity": "Number-Entität für das NICHT PERSISTENTE Leistungslimit in Watt. Niemals ein persistentes Limit verwenden: es verschleißt den Flash-Speicher des Wechselrichters.",
+            "max_power": "AC-Nennleistung des Wechselrichters.",
+            "min_limit": "Leer lassen für 3 % des Maximums.",
+            "inputs": "Das Limit wird gleichmäßig auf sie verteilt.",
+            "input_sensors": "Ein DC-Sensor pro Eingang, in Reihenfolge. Ohne sie wird die AC-Leistung gleichmäßig aufgeteilt.",
+            "dc_sensor": "Dient zur Schätzung des Wirkungsgrads.",
+            "reachable_sensor": "Ohne ihn wird die Verfügbarkeit der Limit-Entität verwendet.",
+            "producing_sensor": "Ohne ihn: AC-Leistung über 5 W."
+          },
+          "sections": {
+            "thresholds": {
+              "name": "Schwellen (optional)",
+              "data": {
+                "down_threshold": "Minimale Absenkung",
+                "up_threshold": "Minimale Erhöhung",
+                "saturation_abs": "Sättigungsreserve (W)",
+                "saturation_rel": "Sättigungsreserve (%)"
+              },
+              "data_description": {
+                "down_threshold": "Standard 8 W (10 W ohne Sensoren pro Eingang).",
+                "up_threshold": "Standard 20 W (10 W ohne Sensoren pro Eingang).",
+                "saturation_abs": "Standard 8 W (15 W ohne Sensoren pro Eingang).",
+                "saturation_rel": "Ein Modul ist gesättigt, wenn es mindestens Obergrenze − max(W; % × Obergrenze) liefert. Standard 10 % (12 % ohne Sensoren pro Eingang)."
+              },
+              "description": "Leer lassen für Standardwerte."
+            }
+          }
+        }
+      },
+      "error": {
+        "persistent_limit": "Das sieht nach einem PERSISTENTEN Limit aus: abgelehnt, um den Flash-Speicher zu schützen.",
+        "percent_limit": "Limits in % werden noch nicht unterstützt: absolutes Limit in W wählen.",
+        "limit_unit": "Die Limit-Entität muss in W sein.",
+        "limit_already_used": "Diese Limit-Entität wird bereits von einem anderen Wechselrichter verwendet.",
+        "min_max": "Das minimale Limit muss unter der Maximalleistung liegen.",
+        "inputs_mismatch": "Genau einen Sensor pro MPPT-Eingang auswählen."
+      },
+      "abort": {
+        "reconfigure_successful": "Wechselrichter aktualisiert."
+      }
+    }
+  },
+  "selector": {
+    "grid_mode": {
+      "options": {
+        "net": "Vorzeichenbehaftete(r) Sensor(en): + Bezug, − Einspeisung",
+        "split": "Getrennte Bezugs- und Einspeisesensoren"
+      }
+    },
+    "failsafe_action": {
+      "options": {
+        "fallback": "Auf Rückfall-Limit absenken",
+        "freeze": "Limits unverändert lassen",
+        "max": "Limits auf Maximum setzen"
+      }
+    },
+    "stop_action": {
+      "options": {
+        "max": "Limits auf Maximum setzen",
+        "keep": "Limits unverändert lassen"
+      }
+    },
+    "start_mode": {
+      "options": {
+        "observation": "Beobachtung",
+        "active": "Aktiv"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "regulating": "Regelt",
+          "observing": "Beobachtet",
+          "idle": "Leerlauf",
+          "grid_unavailable": "Netzmessung nicht verfügbar",
+          "disabled": "Deaktiviert",
+          "rate_limited": "Befehlsrate begrenzt"
+        }
+      },
+      "grid_power": {
+        "name": "Netzleistung"
+      },
+      "production": {
+        "name": "Erzeugung"
+      },
+      "limit_reserve": {
+        "name": "Limit-Reserve"
+      },
+      "surplus": {
+        "name": "Verfügbarer Überschuss (minimal)"
+      },
+      "panel_ceiling": {
+        "name": "Modul-Obergrenze"
+      },
+      "last_decision": {
+        "name": "Letzte Entscheidung"
+      },
+      "commands_today": {
+        "name": "Befehle heute"
+      },
+      "energy_exported_today": {
+        "name": "Heute eingespeiste Energie"
+      },
+      "computed_limit": {
+        "name": "Berechnetes Limit"
+      },
+      "tracked_limit": {
+        "name": "Verfolgtes Limit"
+      },
+      "saturated_panels": {
+        "name": "Gesättigte Module"
+      },
+      "efficiency": {
+        "name": "Geschätzter Wirkungsgrad"
+      },
+      "last_command": {
+        "name": "Letzter Befehl"
+      },
+      "commands_last_hour": {
+        "name": "Befehle letzte Stunde"
+      }
+    },
+    "binary_sensor": {
+      "throttled": {
+        "name": "Drosselung aktiv"
+      },
+      "active": {
+        "name": "Geregelt"
+      },
+      "oscillating": {
+        "name": "Schwingt"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "observation": "Beobachtung",
+          "active": "Aktiv"
+        }
+      }
+    },
+    "switch": {
+      "regulation": {
+        "name": "Regelung"
+      }
+    },
+    "button": {
+      "reset_limits": {
+        "name": "Limits auf Maximum setzen"
+      }
+    }
+  },
+  "issues": {
+    "persistent_limit": {
+      "title": "Persistentes Limit erkannt",
+      "description": "Wechselrichter {inverter} verwendet {entity}, das nach einem persistenten Limit aussieht. Er wird ignoriert, um seinen Flash-Speicher zu schützen. Bitte mit dem nicht persistenten Limit neu konfigurieren."
+    },
+    "grid_unavailable": {
+      "title": "Netzmessung verloren",
+      "description": "Der Netzleistungssensor hat seit mehr als 10 Minuten keinen Wert gemeldet. Die konfigurierte Sicherheitsaktion wurde ausgeführt."
+    }
+  },
+  "exceptions": {
+    "observation_mode": {
+      "message": "Im Beobachtungsmodus nicht verfügbar."
+    }
+  }
+}
