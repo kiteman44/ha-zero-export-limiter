@@ -130,14 +130,19 @@ def decisions(history: list[dict], name: str) -> tuple[list[Event], int]:
 
 
 def match(report: Report, window: float, tolerance: float) -> None:
-    """Pair decisions and reference changes, closest in time first."""
+    """Pair decisions and reference changes.
+
+    Pairs with the same value are made first, closest in time first, so that
+    two quick successive commands are not paired crosswise; the remaining
+    events are then paired by time only.
+    """
     candidates = sorted(
-        (abs((ref.t - dec.t).total_seconds()), i, j)
+        (abs(dec.value - ref.value) > tolerance, abs((ref.t - dec.t).total_seconds()), i, j)
         for i, dec in enumerate(report.decisions)
         for j, ref in enumerate(report.reference)
         if abs((ref.t - dec.t).total_seconds()) <= window
     )
-    for _gap, i, j in candidates:
+    for _differs, _gap, i, j in candidates:
         dec, ref = report.decisions[i], report.reference[j]
         if dec.matched is not None or ref.matched is not None:
             continue

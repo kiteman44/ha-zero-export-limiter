@@ -59,3 +59,21 @@ def test_match_pairs_same_different_and_unpaired() -> None:
     assert [(d.value, r.value) for d, r in rep.different] == [(600, 500)]
     assert [e.value for e in rep.integration_only] == [1000]
     assert [e.value for e in rep.reference_only] == [900]
+
+
+def test_match_does_not_cross_quick_successive_commands() -> None:
+    # integration: 800 at :10 then 380 at :15; reference applies them at :14 and :19
+    rep = Report("A")
+    rep.reference = reference_changes(
+        [_state(0, "1000"), _state(14, "798.4"), _state(19, "380")], 3
+    )
+    rep.decisions, _ = decisions(
+        [
+            _decision(10, {"A": {"send": True, "new": 800}}),
+            _decision(15, {"A": {"send": True, "new": 380}}),
+        ],
+        "A",
+    )
+    match(rep, window=20, tolerance=10)
+    assert [(d.value, r.value) for d, r in rep.same] == [(800, 798.4), (380, 380)]
+    assert rep.different == []
