@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.2.0 — 2026-12-11 (pre-release)
 
 - Sidebar panel (administrators only): live flow diagram, today's chart,
   *Mode* and *Regulation* controls, all settings with plain-language
