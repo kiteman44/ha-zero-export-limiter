@@ -1,73 +1,78 @@
-"""Draw the integration icon (sun + export arrow stopped by a limit bar).
+"""Draw the integration icon: a sun whose rays are circuit traces, its export
+trace stopped by a limit bar.
 
-Writes icon.png (256 px) and icon@2x.png (512 px) with a transparent
-background, in the integration brand/ folder (Home Assistant 2026.3+).
+Writes icon.png / icon@2x.png (light theme) and dark_icon.png /
+dark_icon@2x.png (dark theme), 256 and 512 px with a transparent background,
+in the integration brand/ folder (Home Assistant 2026.3+). Colours match the
+sidebar panel.
 
 Usage: python tools/make_logo.py [OUTPUT_DIR]
 """
 
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-SUN = (245, 166, 35, 255)
-BADGE = (30, 111, 217, 255)
-WHITE = (255, 255, 255, 255)
-CLEAR = (0, 0, 0, 0)
 SIZE = 2048  # drawing size, downscaled for antialiasing
-K = SIZE / 1024
+K = SIZE / 256  # drawing units: a 256 x 256 grid
+DX = 9  # horizontal shift that centres the drawing
+
+THEMES = {
+    "": ((0xA9, 0x6C, 0x0C, 255), (0x2B, 0x6F, 0x9F, 255)),  # light: sun, grid
+    "dark_": ((0xF0, 0xB5, 0x52, 255), (0x6F, 0xB6, 0xE8, 255)),
+}
+
+SUN = (104, 128, 50)  # centre x, centre y, radius
+TRACES = [  # ray traces (width 16), the last one leads to the limit bar
+    ((104, 64), (104, 30)),
+    ((104, 192), (104, 226)),
+    ((40, 128), (18, 128)),
+    ((60, 84), (44, 68)),
+    ((60, 172), (44, 188)),
+    ((168, 128), (198, 128)),
+]
+PADS = [(104, 24), (104, 232), (14, 128), (38, 62), (38, 194)]  # radius 14
+BAR = ((226, 86), (226, 170))  # width 22
 
 
-def _circle(draw: ImageDraw.ImageDraw, cx: float, cy: float, r: float, fill) -> None:
-    draw.ellipse([(cx - r) * K, (cy - r) * K, (cx + r) * K, (cy + r) * K], fill=fill)
+def _p(x: float, y: float) -> tuple[float, float]:
+    return ((x + DX) * K, y * K)
+
+
+def _circle(draw: ImageDraw.ImageDraw, x: float, y: float, r: float, fill) -> None:
+    cx, cy = _p(x, y)
+    draw.ellipse([cx - r * K, cy - r * K, cx + r * K, cy + r * K], fill=fill)
 
 
 def _line(draw: ImageDraw.ImageDraw, a, b, width: float, fill) -> None:
-    draw.line([(a[0] * K, a[1] * K), (b[0] * K, b[1] * K)], fill=fill, width=round(width * K))
+    """Line with round caps."""
+    draw.line([_p(*a), _p(*b)], fill=fill, width=round(width * K))
     for x, y in (a, b):
         _circle(draw, x, y, width / 2, fill)
 
 
-def draw() -> Image.Image:
-    img = Image.new("RGBA", (SIZE, SIZE), CLEAR)
+def draw(sun, grid) -> Image.Image:
+    img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-
-    # Sun
-    sx, sy = 380, 380
-    _circle(d, sx, sy, 200, SUN)
-    for i in range(12):
-        a = math.radians(i * 30 + 15)
-        _line(
-            d,
-            (sx + 255 * math.cos(a), sy + 255 * math.sin(a)),
-            (sx + 335 * math.cos(a), sy + 335 * math.sin(a)),
-            48,
-            SUN,
-        )
-
-    # Gap around the badge, then the badge
-    bx, by, br = 690, 690, 300
-    _circle(d, bx, by, br + 40, CLEAR)
-    _circle(d, bx, by, br, BADGE)
-
-    # Arrow (export) stopped by a bar (limit)
-    _line(d, (530, by), (700, by), 64, WHITE)
-    head = [(680, by - 105), (790, by), (680, by + 105)]
-    d.polygon([(x * K, y * K) for x, y in head], fill=WHITE)
-    _line(d, (845, by - 135), (845, by + 135), 60, WHITE)
+    _circle(d, *SUN, sun)
+    for a, b in TRACES:
+        _line(d, a, b, 16, sun)
+    for x, y in PADS:
+        _circle(d, x, y, 14, sun)
+    _line(d, *BAR, 22, grid)
     return img
 
 
 def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "custom_components/zero_export_limiter/brand")
     out.mkdir(parents=True, exist_ok=True)
-    img = draw()
-    img.resize((512, 512), Image.LANCZOS).save(out / "icon@2x.png", optimize=True)
-    img.resize((256, 256), Image.LANCZOS).save(out / "icon.png", optimize=True)
+    for prefix, (sun, grid) in THEMES.items():
+        img = draw(sun, grid)
+        img.resize((512, 512), Image.LANCZOS).save(out / f"{prefix}icon@2x.png", optimize=True)
+        img.resize((256, 256), Image.LANCZOS).save(out / f"{prefix}icon.png", optimize=True)
     print(f"written to {out}")
 
 

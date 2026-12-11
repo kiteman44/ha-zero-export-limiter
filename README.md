@@ -104,6 +104,26 @@ The integration starts in **observation** mode. Switch the *Mode* select to
 Settings can be changed later with *Configure*; inverters with their own
 *Reconfigure* menu.
 
+### Sidebar panel
+
+The integration adds a **Zero Export Limiter** page to the sidebar
+(administrators only). It shows:
+
+- a live diagram of the power flows between the panels, the inverters, the
+  house and the grid, with each inverter's current limit;
+- today's chart of grid power and production, with exported energy;
+- the *Mode* and *Regulation* controls;
+- every setting, grouped by purpose, with a plain-language explanation, what
+  happens when it is raised or lowered, and the recommended value;
+- the inverters' own settings.
+
+Changes are checked, then saved all together or not at all; the integration
+reloads and keeps regulating. The panel never writes an inverter limit
+itself. Adding an inverter or changing the grid sensors still goes through
+*Settings → Devices & services*. Flow animations follow the system's
+*reduce motion* preference and can be switched on or off at the bottom of the
+page.
+
 ### Settings reference
 
 | Setting | Default | Meaning |
@@ -267,7 +287,7 @@ delete `custom_components/zero_export_limiter`) and restart Home Assistant.
 - `tools/compare_reference.py` compares the commands decided in observation
   mode with the limits actually applied by the controller in charge (read-only,
   from the history). Run it with `--help` for the mapping file format.
-- `tools/make_logo.py` draws the icon in `custom_components/zero_export_limiter/brand/`.
+- `tools/make_logo.py` draws the light and dark icons in `custom_components/zero_export_limiter/brand/`.
 
 ```bash
 pip install -r requirements_test.txt

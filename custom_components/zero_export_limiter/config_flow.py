@@ -145,6 +145,16 @@ SETTING_SELECTORS: dict[str, Any] = {
     CONF_DC_MIN: _number(0, 1000, 1, "W"),
 }
 
+INVERTER_SELECTORS: dict[str, Any] = {
+    CONF_MAX_POWER: _number(1, 100000, 1, "W"),
+    CONF_MIN_LIMIT: _number(0, 100000, 1, "W"),
+    CONF_INPUTS: _number(1, 6, 1),
+    CONF_DOWN_THRESHOLD: _number(0, 500, 1, "W"),
+    CONF_UP_THRESHOLD: _number(0, 500, 1, "W"),
+    CONF_SAT_ABS: _number(0, 500, 1, "W"),
+    CONF_SAT_REL: _number(0, 50, 1, "%"),
+}
+
 INTEGER_SETTINGS = {CONF_MAX_COMMANDS, CONF_FALLBACK_PCT}
 
 
@@ -234,14 +244,14 @@ def _settings_schema(current: dict[str, Any]) -> vol.Schema:
     return vol.Schema(fields)
 
 
-def _clean_settings(data: dict[str, Any]) -> dict[str, Any]:
+def clean_settings(data: dict[str, Any]) -> dict[str, Any]:
     for key in INTEGER_SETTINGS:
         if key in data:
             data[key] = int(data[key])
     return data
 
 
-def _validate_settings(data: dict[str, Any]) -> dict[str, str]:
+def validate_settings(data: dict[str, Any]) -> dict[str, str]:
     errors: dict[str, str] = {}
     if data[CONF_ETA_MIN] > data[CONF_ETA_MAX]:
         errors["base"] = "eta_bounds"
@@ -306,8 +316,8 @@ class ZeroExportConfigFlow(ConfigFlow, domain=DOMAIN):
         """Global regulation and safety settings."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            data = _clean_settings(_flatten(user_input))
-            errors = _validate_settings(data)
+            data = clean_settings(_flatten(user_input))
+            errors = validate_settings(data)
             if not errors:
                 self._data.update(data)
                 return self.async_create_entry(title=TITLE, data=self._data)
@@ -361,8 +371,8 @@ class ZeroExportOptionsFlow(OptionsFlow):
         """Global settings."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            data = _clean_settings(_flatten(user_input))
-            errors = _validate_settings(data)
+            data = clean_settings(_flatten(user_input))
+            errors = validate_settings(data)
             if not errors:
                 self._data.update(data)
                 for key in (CONF_GRID_SENSORS, CONF_IMPORT_SENSORS, CONF_EXPORT_SENSORS):
@@ -383,9 +393,9 @@ def _inverter_schema() -> vol.Schema:
             vol.Required(CONF_LIMIT_ENTITY): EntitySelector(
                 EntitySelectorConfig(domain="number")
             ),
-            vol.Required(CONF_MAX_POWER): _number(1, 100000, 1, "W"),
-            vol.Optional(CONF_MIN_LIMIT): _number(0, 100000, 1, "W"),
-            vol.Required(CONF_INPUTS, default=1): _number(1, 6, 1),
+            vol.Required(CONF_MAX_POWER): INVERTER_SELECTORS[CONF_MAX_POWER],
+            vol.Optional(CONF_MIN_LIMIT): INVERTER_SELECTORS[CONF_MIN_LIMIT],
+            vol.Required(CONF_INPUTS, default=1): INVERTER_SELECTORS[CONF_INPUTS],
             vol.Required(CONF_AC_SENSOR): POWER_SENSOR,
             vol.Optional(CONF_INPUT_SENSORS): POWER_SENSORS,
             vol.Optional(CONF_DC_SENSOR): POWER_SENSOR,
@@ -398,10 +408,13 @@ def _inverter_schema() -> vol.Schema:
             vol.Required(SECTION_THRESHOLDS): section(
                 vol.Schema(
                     {
-                        vol.Optional(CONF_DOWN_THRESHOLD): _number(0, 500, 1, "W"),
-                        vol.Optional(CONF_UP_THRESHOLD): _number(0, 500, 1, "W"),
-                        vol.Optional(CONF_SAT_ABS): _number(0, 500, 1, "W"),
-                        vol.Optional(CONF_SAT_REL): _number(0, 50, 1, "%"),
+                        vol.Optional(key): INVERTER_SELECTORS[key]
+                        for key in (
+                            CONF_DOWN_THRESHOLD,
+                            CONF_UP_THRESHOLD,
+                            CONF_SAT_ABS,
+                            CONF_SAT_REL,
+                        )
                     }
                 ),
                 {"collapsed": True},

@@ -113,6 +113,28 @@ Die Integration startet im **Beobachtungsmodus**. Stellen Sie die Auswahl
 Einstellungen lassen sich später über *Konfigurieren* ändern, jeder
 Wechselrichter über sein eigenes Menü *Neu konfigurieren*.
 
+### Seitenleisten-Panel
+
+Die Integration fügt der Seitenleiste eine Seite **Zero Export Limiter**
+hinzu (nur für Administratoren). Sie zeigt:
+
+- ein Live-Schema der Energieflüsse zwischen Modulen, Wechselrichtern, Haus
+  und Netz, mit dem aktuellen Limit jedes Wechselrichters;
+- den Tagesverlauf von Netzleistung und Erzeugung sowie die eingespeiste
+  Energie;
+- die Steuerelemente *Modus* und *Regelung*;
+- alle Einstellungen, nach Zweck gruppiert, mit einer verständlichen
+  Erklärung, der Wirkung eines höheren oder niedrigeren Werts und dem
+  empfohlenen Wert;
+- die Einstellungen der einzelnen Wechselrichter.
+
+Änderungen werden geprüft und dann alle zusammen oder gar nicht gespeichert;
+die Integration lädt neu und regelt weiter. Das Panel schreibt selbst nie ein
+Wechselrichter-Limit. Einen Wechselrichter hinzufügen oder die Netzsensoren
+ändern geht weiterhin über *Einstellungen → Geräte & Dienste*. Die
+Animationen folgen der Systemeinstellung *Bewegung reduzieren* und lassen
+sich unten auf der Seite ein- und ausschalten.
+
 ### Übersicht der Einstellungen
 
 | Einstellung | Standard | Bedeutung |

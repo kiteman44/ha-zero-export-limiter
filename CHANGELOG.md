@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 — unreleased
+
+- Sidebar panel (administrators only): live flow diagram, today's chart,
+  *Mode* and *Regulation* controls, all settings with plain-language
+  explanations and recommended values, per-inverter settings. en/fr/de.
+- Websocket commands `zero_export_limiter/info` and `zero_export_limiter/save`;
+  saving validates everything first and applies all changes or none.
+- New icon in the panel's style (sun with circuit-trace rays, export stopped
+  by a limit bar), with a dark-theme variant.
+- Inverter fields share their validation bounds between the config flow and
+  the panel.
+
 ## 0.1.1 — 2026-12-06 (pre-release)
 
 - `tools/compare_reference.py`: compare observation-mode decisions with the

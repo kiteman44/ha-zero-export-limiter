@@ -110,6 +110,27 @@ L'intégration démarre en mode **observation**. Passez le sélecteur *Mode* sur
 Les réglages se modifient ensuite avec *Configurer* ; chaque onduleur a son
 propre menu *Reconfigurer*.
 
+### Panneau latéral
+
+L'intégration ajoute une page **Zero Export Limiter** dans la barre latérale
+(administrateurs uniquement). Elle affiche :
+
+- un schéma en direct des flux d'énergie entre les panneaux, les onduleurs,
+  la maison et le réseau, avec la limite actuelle de chaque onduleur ;
+- la courbe du jour (réseau et production) et l'énergie injectée ;
+- les commandes *Mode* et *Régulation* ;
+- tous les réglages, classés par rôle, avec une explication en langage
+  courant, l'effet d'une valeur plus haute ou plus basse et la valeur
+  conseillée ;
+- les réglages propres à chaque onduleur.
+
+Les modifications sont vérifiées puis enregistrées toutes ensemble ou pas du
+tout ; l'intégration se recharge et continue de réguler. Le panneau n'écrit
+jamais lui-même de limite sur un onduleur. Ajouter un onduleur ou changer les
+capteurs du réseau se fait toujours dans *Paramètres → Appareils et
+services*. Les animations suivent la préférence système *réduire les
+animations* et peuvent être activées ou coupées en bas de la page.
+
 ### Référence des réglages
 
 | Réglage | Défaut | Rôle |
