@@ -34,6 +34,10 @@ for trying it safely next to your existing setup.
 - **Command tracking**: the last command is used as the current limit until
   the inverter confirms it. This avoids double corrections when the limit
   entity lags. A settling time prevents raises based on stale measurements.
+- **Fresh readings**: after a command, the next computation waits (15 s at most)
+  until the inverters report their new power. The grid sensor reacts first, and
+  mixing new and old readings overcorrects. An export above the *immediate
+  export* threshold is never delayed.
 
 ## Safety
 
@@ -135,7 +139,7 @@ page.
 | Forced interval | 30 s | …or if no evaluation happened for this long. |
 | Initial delay | 5 s | Wait before acting, to let the measurement settle. |
 | Immediate export / import | 150 W / 1000 W | Above these, the initial delay is skipped. |
-| Import confirmation | 5 s | An import must last this long before a limit is raised (short loads are ignored). |
+| Import confirmation | 10 s | An import must last this long before a limit is raised (short loads are ignored). |
 | Settling time | 5 s | No raise on an inverter for this long after a command. |
 | Max commands per minute | 6 (1–8) | Per inverter. Protects the inverter and the radio link. |
 | Grid timeout | 180 s | Grid sensor silent or unavailable for this long = lost. |

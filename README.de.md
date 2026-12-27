@@ -40,6 +40,11 @@ testen.
   Wechselrichter ihn bestätigt. Das verhindert doppelte Korrekturen, wenn die
   Limit-Entität verzögert ist. Eine Einschwingzeit verhindert Erhöhungen auf
   Basis veralteter Messwerte.
+- **Frische Messwerte**: Nach einem Befehl wartet die nächste Berechnung
+  (höchstens 15 s), bis die Wechselrichter ihre neue Leistung melden. Der
+  Netzsensor reagiert zuerst, und das Mischen neuer und alter Werte führt zu
+  Überkorrekturen. Eine Einspeisung über der Schwelle für sofortige Einspeisung
+  wird nie verzögert.
 
 ## Sicherheit
 
@@ -146,7 +151,7 @@ sich unten auf der Seite ein- und ausschalten.
 | Erzwungene Auswertung | 30 s | …oder wenn so lange keine Berechnung stattfand. |
 | Anfangsverzögerung | 5 s | Wartezeit vor dem Eingreifen, damit sich die Messung stabilisiert. |
 | Sofortige Reaktion (Einspeisung / Bezug) | 150 W / 1000 W | Darüber entfällt die Anfangsverzögerung. |
-| Bezugsbestätigung | 5 s | Ein Bezug muss so lange anhalten, bevor ein Limit erhöht wird (kurze Lasten werden ignoriert). |
+| Bezugsbestätigung | 10 s | Ein Bezug muss so lange anhalten, bevor ein Limit erhöht wird (kurze Lasten werden ignoriert). |
 | Einschwingzeit | 5 s | So lange nach einem Befehl keine Erhöhung an diesen Wechselrichter. |
 | Max. Befehle pro Minute | 6 (1–8) | Pro Wechselrichter. Schützt Wechselrichter und Funkverbindung. |
 | Netzsensor verloren nach | 180 s | So lange stumm oder nicht verfügbar = verloren. |

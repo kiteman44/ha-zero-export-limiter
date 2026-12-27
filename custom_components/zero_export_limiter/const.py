@@ -64,7 +64,7 @@ DEFAULTS: Final[dict[str, object]] = {
     CONF_INITIAL_DELAY: 5,
     CONF_IMMEDIATE_EXPORT: 150,
     CONF_IMMEDIATE_IMPORT: 1000,
-    CONF_CONFIRM: 5,
+    CONF_CONFIRM: 10,
     CONF_SETTLE: 5,
     CONF_MAX_COMMANDS: 6,
     CONF_STALE: 180,
@@ -124,6 +124,9 @@ INVERTER_DEFAULTS_AC: Final = (10.0, 10.0, 15.0, 12.0)
 DEFAULT_MIN_LIMIT_RATIO: Final = 0.03
 PRODUCING_AC_THRESHOLD: Final = 5.0
 ACK_TIMEOUT: Final = 15.0
+# Longest wait, after a command, for inverter readings that reflect it.
+FRESH_TIMEOUT: Final = 15.0
+FRESH_POLL: Final = 0.5
 REPAIR_AFTER: Final = 600.0
 
 SIGNAL_UPDATE: Final = f"{DOMAIN}_update_{{}}"

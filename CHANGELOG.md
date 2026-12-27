@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-27 (pre-release)
+
+- After a command, wait (15 s at most) for inverter readings that reflect it
+  before computing again. Fewer back-and-forth commands and oscillations. An
+  export above the *immediate export* threshold is never delayed.
+- *Import confirmation* defaults to 10 s instead of 5 s for new
+  installations. Existing installations keep their value.
+
 ## 0.2.0 — 2026-12-11 (pre-release)
 
 - Sidebar panel (administrators only): live flow diagram, today's chart,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from typing import Any
 
@@ -15,6 +16,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
+from custom_components.zero_export_limiter import controller as controller_module
 from custom_components.zero_export_limiter.const import DEFAULTS, DOMAIN
 
 GRID = "sensor.grid_power"
@@ -272,3 +274,72 @@ async def test_unload_sets_max(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert [c.data["value"] for c in calls] == [1000]
+
+
+# --------------------------------------------------------- fresh readings
+
+
+def _apply_limit(hass: HomeAssistant, value: Any) -> None:
+    hass.states.async_set(
+        LIMIT, value, {**W, "friendly_name": "Inv Limit NonPersistent Absolute"}
+    )
+
+
+async def _lowered_once(hass: HomeAssistant) -> tuple[MockConfigEntry, list]:
+    """One export decision sent: 600 W produced, 100 W exported, limit 485 W."""
+    calls = async_mock_service(hass, "number", "set_value")
+    _states(hass, 100, 600, 600)
+    entry = await _setup(hass)
+    hass.states.async_set(GRID, -100, W)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [c.data["value"] for c in calls] == [485]
+    return entry, calls
+
+
+async def _settle(seconds: float) -> None:
+    await asyncio.sleep(seconds)
+
+
+async def test_waits_for_fresh_reading(hass: HomeAssistant) -> None:
+    """The old AC power must not be combined with the new grid power."""
+    _, calls = await _lowered_once(hass)
+    _apply_limit(hass, 485)
+    hass.states.async_set(GRID, -30, W)  # the AC sensor still shows 600 W
+    await _settle(0.8)
+    assert len(calls) == 1
+    hass.states.async_set(AC, 485, W)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [c.data["value"] for c in calls] == [485, 440]
+
+
+async def test_large_export_does_not_wait(hass: HomeAssistant) -> None:
+    _, calls = await _lowered_once(hass)
+    hass.states.async_set(GRID, -30, W)
+    await _settle(0.1)
+    assert len(calls) == 1
+    hass.states.async_set(GRID, -300, W)  # beyond immediate_export
+    await _settle(0.2)
+    assert len(calls) == 2
+
+
+async def test_fresh_reading_wait_is_bounded(hass: HomeAssistant, monkeypatch) -> None:
+    """An inverter that never reports again must not stall the regulation."""
+    monkeypatch.setattr(controller_module, "FRESH_TIMEOUT", 1.0)
+    _, calls = await _lowered_once(hass)
+    hass.states.async_set(GRID, -140, W)  # below immediate_export
+    await _settle(0.3)
+    assert len(calls) == 1
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [c.data["value"] for c in calls] == [485, 445]
+
+
+async def test_observation_mode_never_waits(hass: HomeAssistant) -> None:
+    calls = async_mock_service(hass, "number", "set_value")
+    _states(hass, 100, 600, 600)
+    entry = await _setup(hass, start_mode="observation")
+    hass.states.async_set(GRID, -100, W)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    inv = next(iter(entry.runtime_data.inverters.values()))
+    assert inv.computed == 485
+    assert not inv.awaiting_reading
+    assert not calls

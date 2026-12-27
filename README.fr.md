@@ -37,6 +37,10 @@ installation actuelle.
   jusqu'à ce que l'onduleur la confirme. Cela évite les doubles corrections
   quand l'entité limite est en retard. Un temps de stabilisation empêche les
   hausses fondées sur des mesures périmées.
+- **Mesures fraîches** : après une commande, le calcul suivant attend (15 s au
+  plus) que les onduleurs annoncent leur nouvelle puissance. Le compteur réagit
+  en premier, et mélanger mesures neuves et anciennes fait trop corriger. Une
+  injection au-delà du seuil d'injection immédiate n'est jamais retardée.
 
 ## Sécurité
 
@@ -142,7 +146,7 @@ animations* et peuvent être activées ou coupées en bas de la page.
 | Évaluation forcée | 30 s | …ou si aucun calcul n'a eu lieu depuis cette durée. |
 | Délai initial | 5 s | Attente avant d'agir, pour laisser la mesure se stabiliser. |
 | Réaction immédiate (injection / achat) | 150 W / 1000 W | Au-delà, pas de délai initial. |
-| Confirmation d'achat | 5 s | Un achat doit durer ce temps avant qu'une limite soit remontée (charges brèves ignorées). |
+| Confirmation d'achat | 10 s | Un achat doit durer ce temps avant qu'une limite soit remontée (charges brèves ignorées). |
 | Temps de stabilisation | 5 s | Pas de hausse sur un onduleur pendant ce temps après une commande. |
 | Commandes max par minute | 6 (1–8) | Par onduleur. Protège l'onduleur et la liaison radio. |
 | Capteur réseau perdu après | 180 s | Capteur muet ou indisponible pendant cette durée = perdu. |

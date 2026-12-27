@@ -72,6 +72,8 @@ from .const import (
     DOMAIN,
     FAILSAFE_FREEZE,
     FAILSAFE_MAX,
+    FRESH_POLL,
+    FRESH_TIMEOUT,
     GRID_MODE_SPLIT,
     INVERTER_DEFAULTS_AC,
     INVERTER_DEFAULTS_PER_INPUT,
@@ -151,6 +153,7 @@ class InverterRuntime:
     commanded: float | None = None
     sent_at: float | None = None
     pending: bool = False
+    awaiting_reading: bool = False
     last_command: datetime | None = None
     computed: float | None = None
     tracked: float | None = None
@@ -569,6 +572,60 @@ class ZeroExportController:
             return False
         return True
 
+    def _reading_is_stale(self, inv: InverterRuntime) -> bool:
+        """True while the power readings predate the last command's effect.
+
+        Bounded by FRESH_TIMEOUT: some integrations do not report a value
+        that did not change, so a fresh reading may never be seen.
+        """
+        if not inv.awaiting_reading or inv.last_command is None:
+            return False
+        sent = inv.last_command
+        if (dt_util.utcnow() - sent).total_seconds() >= FRESH_TIMEOUT:
+            inv.awaiting_reading = False
+            return False
+        limit = self._power(inv.limit_entity)
+        limit_state = self.hass.states.get(inv.limit_entity)
+        if (
+            limit is None
+            or limit_state is None
+            or inv.commanded is None
+            or abs(limit - inv.commanded) > alg.ack_tolerance(inv.params.max_w)
+        ):
+            return True
+        applied = max(sent, limit_state.last_updated)
+        for entity_id in (inv.ac_sensor, *inv.input_sensors):
+            state = self.hass.states.get(entity_id)
+            if (
+                state is not None
+                and getattr(state, "last_reported", state.last_updated) > applied
+            ):
+                inv.awaiting_reading = False
+                return False
+        return True
+
+    async def _wait_fresh_readings(self) -> None:
+        """Let the inverters report their new power before computing again.
+
+        Grid readings react to a command before inverter readings do; mixing
+        both overcorrects. A large export is never delayed.
+        """
+        waited = False
+        while any(
+            self._reading_is_stale(inv)
+            for inv in self.inverters.values()
+            if self._snapshot(inv).active
+        ):
+            grid = self._valid_grid()
+            if grid is None or grid < -float(self.cfg[CONF_IMMEDIATE_EXPORT]):
+                return
+            if await self._wait(self._urgent_export, FRESH_POLL):
+                return
+            waited = True
+        if waited:
+            # The sensors of one inverter arrive one after the other.
+            await self._wait(self._urgent_export, FRESH_POLL)
+
     # ------------------------------------------------------------- evaluation
 
     async def _evaluate(self) -> None:
@@ -584,9 +641,10 @@ class ZeroExportController:
             float(self.cfg[CONF_IMMEDIATE_IMPORT]),
         ):
             await self._wait(self._urgent_any, float(self.cfg[CONF_INITIAL_DELAY]))
-            grid = self._valid_grid()
-            if grid is None:
-                return
+        await self._wait_fresh_readings()
+        grid = self._valid_grid()
+        if grid is None:
+            return
         self._last_eval = time.monotonic()
         margin = float(self.cfg[CONF_MARGIN])
         prepared = self._prepare()
@@ -686,6 +744,7 @@ class ZeroExportController:
         if sent:
             inv.commanded = value
             inv.pending = True
+            inv.awaiting_reading = True
 
     async def _send(
         self, inv: InverterRuntime, value: float, old: float | None, why: str

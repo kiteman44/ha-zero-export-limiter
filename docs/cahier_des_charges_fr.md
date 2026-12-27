@@ -43,7 +43,7 @@ Configurée à l'installation et modifiable par le flux d'options.
 | Délai initial | 5 s | 0–30 | Attente avant d'agir (lisse les mesures) |
 | Réaction immédiate si injection > | 150 W | 0–5000 | Pas de délai initial |
 | Réaction immédiate si achat > | 1000 W | 0–10000 | Pas de délai initial |
-| Confirmation d'achat | 5 s | 0–30 | Avant une hausse, on retient le plus petit achat de la fenêtre |
+| Confirmation d'achat | 10 s | 0–30 | Avant une hausse, on retient le plus petit achat de la fenêtre |
 | Commandes max par minute et par onduleur | **6** | 1–**8** | Anti-emballement |
 | Capteur réseau considéré perdu après | 180 s | 30–1800 | Sans nouvelle valeur ni relecture (`last_reported`). 180 s et non 60 s : un compteur peut rester plus d'une minute sans publier (73 s observées sur l'installation pilote) |
 | Action si capteur réseau indisponible ou figé | Limite de repli | Geler / Remettre au max / Limite de repli | Appliquée **après** le délai ci-dessus. Pendant ce délai, les limites sont gelées |
