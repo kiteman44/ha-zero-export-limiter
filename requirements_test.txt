@@ -1,3 +1,5 @@
 pytest-homeassistant-custom-component
 jinja2
 ruff
+# Later versions dropped recover_adapter, which the Home Assistant test plugin patches.
+habluetooth==7.2.2
