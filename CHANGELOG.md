@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 — 2027-01-02
+
+First stable release.
+
+- Panel: five styles for the live diagram (*Classic*, *Ribbons*, *House*,
+  *Ring*, *Circuit board*), switched instantly above the diagram. The choice
+  is kept in the Home Assistant user profile; it never reloads the
+  integration.
+- Panel: the border of the house no longer turns pink in the light theme.
+
 ## 0.2.1 — 2026-12-27 (pre-release)
 
 - After a command, wait (15 s at most) for inverter readings that reflect it

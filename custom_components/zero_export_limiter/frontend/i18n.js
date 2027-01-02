@@ -3,6 +3,7 @@
 // {v} is replaced by the current value, {m} by 500 minus that value.
 const en = {
   ui: {
+    flowStyle: "Diagram style", styles: { classic: "Classic", ribbons: "Ribbons", house: "House", ring: "Ring", board: "Circuit board" }, solarShare: "{v} % solar", trace: "1 trace = {v}",
     settings: "Settings", inverters: "Inverters", home: "Home", import: "From the grid", export: "To the grid",
     production: "Solar production", exported: "Sent to the grid today", today: "Today", watts: "Power in watts",
     observation: "Observation", active: "Active", regulation: "Regulation", animations: "Animations",
@@ -60,6 +61,7 @@ const en = {
 };
 const fr = {
   ui: {
+    flowStyle: "Style du schéma", styles: { classic: "Classique", ribbons: "Rubans", house: "Maison", ring: "Anneau", board: "Circuit" }, solarShare: "{v} % solaire", trace: "1 piste = {v}",
     settings: "Réglages", inverters: "Onduleurs", home: "Maison", import: "Achat au réseau", export: "Injection",
     production: "Production", exported: "Injecté aujourd'hui", today: "Aujourd'hui", watts: "Puissance en watts",
     observation: "Observation", active: "Actif", regulation: "Régulation", animations: "Animations",
@@ -117,6 +119,7 @@ const fr = {
 };
 const de = {
   ui: {
+    flowStyle: "Stil des Schemas", styles: { classic: "Klassisch", ribbons: "Bänder", house: "Haus", ring: "Ring", board: "Platine" }, solarShare: "{v} % Solar", trace: "1 Leiterbahn = {v}",
     settings: "Einstellungen", inverters: "Wechselrichter", home: "Haus", import: "Netzbezug", export: "Einspeisung",
     production: "Solarproduktion", exported: "Heute eingespeist", today: "Heute", watts: "Leistung in Watt",
     observation: "Beobachtung", active: "Aktiv", regulation: "Regelung", animations: "Animationen",

@@ -1,7 +1,9 @@
 // Zero Export Limiter sidebar panel: live diagram, day chart and settings.
 // Plain web component, no build step. Settings are read and written through
 // the zero_export_limiter/info and zero_export_limiter/save websocket commands.
-import { T } from "./i18n.js";
+// The version in the addresses keeps browsers from mixing old and new files.
+import { T } from "./i18n.js?v=1.0.0";
+import { VIEWS } from "./flows.js?v=1.0.0";
 
 const LAYOUT = {
   regulation: [
@@ -27,6 +29,8 @@ const SLIDER = {
 };
 const UNIT = { W: 1, kW: 1000, MW: 1e6 };
 const GAP = 120;
+const STYLES = ["classic", ...Object.keys(VIEWS)];
+const STYLE_KEY = "zero_export_limiter_flow";
 const TRAIL = [[60, 12, 0.1], [60, 4, 0.13], [50, 4, 0.15], [41, 4, 0.18], [32, 4, 0.22], [24, 4, 0.28], [16, 4, 0.4], [8, 4, 0.75]];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -37,6 +41,7 @@ const CSS = `
  --hov:color-mix(in srgb,var(--ink) 9%,var(--card));--pipe:color-mix(in srgb,var(--ink) 11%,var(--card));
  --track:color-mix(in srgb,var(--ink) 18%,var(--card));--edge:color-mix(in srgb,var(--ink) 22%,var(--card));
  --sun:light-dark(#a96c0c,#f0b552);--on:light-dark(#fff,#20170a);--grid:light-dark(#2b6f9f,#6fb6e8);
+ --s0:light-dark(#dfa63a,#f8d387);--s1:light-dark(#c27d14,#eda840);--s2:light-dark(#95550b,#cf7d2c);
  --red:light-dark(#c0352b,#ff8378);--ok:light-dark(#2e7d55,#63c99a);
  font:15px/1.45 var(--ha-font-family-body,Roboto,system-ui,sans-serif);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -59,8 +64,10 @@ input[type=checkbox]::after{content:"";position:absolute;width:18px;height:18px;
 input[type=checkbox]:checked{background:var(--sun)}input[type=checkbox]:checked::after{left:18px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);grid-template-areas:"flow pane" "day day";gap:20px}
 .flow,.pane,.day{background:var(--card);border:1px solid var(--line);border-radius:18px}
-.flow{grid-area:flow;height:620px;padding:8px;display:flex;align-items:center}
-.flow svg{display:block;width:100%;height:100%}
+.flow{grid-area:flow;height:620px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.styles{overflow-x:auto;flex:none;scrollbar-width:none}.styles button{flex:1 0 auto;padding:0 12px;font-size:14px}
+.flow svg{display:block;width:100%;flex:1;min-height:0}
+.flow .s{text-anchor:start}.flow .e{text-anchor:end}.flow [data-style=house] text{fill:#fff}.still .cm{display:none}
 .flow text{fill:var(--ink);text-anchor:middle;font-family:inherit}.flow .l{fill:var(--mut);font-size:15px}.flow .v{font-weight:600;font-size:22px}.flow .h{font-weight:600;font-size:36px}
 .pane{grid-area:pane;height:620px;overflow-y:auto;padding:16px;display:flex;flex-direction:column}
 .pane>.seg button{flex:1}.body{padding-top:20px;flex:1}.edit{scroll-margin-bottom:90px}
@@ -103,10 +110,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 dialog{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--card);color:var(--ink);width:min(420px,92vw)}dialog::backdrop{background:#0009}
 dialog div{display:flex;gap:8px;justify-content:end;margin-top:20px}dialog p{margin-top:8px;color:var(--mut)}
 .msg{padding:48px 20px;text-align:center;color:var(--mut)}
-#hc{animation:br 4s ease-in-out infinite}@keyframes br{50%{stroke:var(--sun)}}
-.still #hc{animation:none}.still #pipes path{stroke:color-mix(in srgb,var(--sun) 45%,var(--card))}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"flow" "day" "pane"}.flow,.pane{height:auto}.wrap{padding-inline:12px}}
-@media(max-width:600px){.flow .l{font-size:21px}.flow .v{font-size:29px}.flow .h{font-size:46px}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(3){border-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--line)}.figs b{font-size:20px}.num{grid-template-columns:minmax(0,1fr) 104px}}
+#hc{stroke:var(--sun);stroke-opacity:.35;animation:br 4s ease-in-out infinite}@keyframes br{50%{stroke-opacity:1}}
+.still #hc{animation:none;stroke:var(--edge);stroke-opacity:1}.still #pipes path{stroke:color-mix(in srgb,var(--sun) 45%,var(--card))}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"flow" "day" "pane"}.flow,.pane{height:auto}.flow svg{flex:none;height:auto}.wrap{padding-inline:12px}}
+@media(max-width:600px){.flow .l{font-size:21px}.flow .v{font-size:29px}.flow .h{font-size:46px}.flow [data-style=ribbons] .h,.flow [data-style=ring] .h{font-size:38px}.flow :is([data-style=ribbons],[data-style=ring],[data-style=house],[data-style=board]) .v{font-size:25px}.flow :is([data-style=ribbons],[data-style=ring],[data-style=house],[data-style=board]) .l{font-size:20px}.styles button{padding:0 5px;font-size:13px}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(3){border-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--line)}.figs b{font-size:20px}.num{grid-template-columns:minmax(0,1fr) 104px}}
 `;
 
 class ZeroExportLimiterPanel extends HTMLElement {
@@ -127,6 +134,8 @@ class ZeroExportLimiterPanel extends HTMLElement {
     } catch (e) {
       this.moving = true;
     }
+    this.flowStyle = "classic";
+    try { this.keepStyle(localStorage.getItem("zel-flow")); } catch (e) { /* private mode */ }
   }
 
   set hass(hass) {
@@ -177,6 +186,32 @@ class ZeroExportLimiterPanel extends HTMLElement {
     }
     this.build();
     this.start();
+    // The style is kept in the Home Assistant user profile: changing it never
+    // reloads the integration, and it follows the user on every device.
+    try {
+      const saved = await this._hass.callWS({ type: "frontend/get_user_data", key: STYLE_KEY });
+      if (!this.picked && saved?.value && saved.value !== this.flowStyle) this.setStyle(saved.value);
+    } catch (e) { /* keep the style known by this browser */ }
+  }
+
+  keepStyle(name) {
+    if (STYLES.includes(name)) this.flowStyle = name;
+  }
+
+  setStyle(name) {
+    this.keepStyle(name);
+    try { localStorage.setItem("zel-flow", this.flowStyle); } catch (e) { /* private mode */ }
+    this.diagram();
+    this.live();
+    this.motion();
+  }
+
+  pickStyle(name) {
+    if (name === this.flowStyle) return;
+    this.picked = true;
+    this.setStyle(name);
+    this._hass.callWS({ type: "frontend/set_user_data", key: STYLE_KEY, value: name })
+      .catch(() => { /* still kept by this browser */ });
   }
 
   start() {
@@ -208,7 +243,7 @@ class ZeroExportLimiterPanel extends HTMLElement {
 <div class="seg" role="group"><button id="m-obs">${esc(u.observation)}</button><button id="m-act">${esc(u.active)}</button></div>
 <label class="sw"><input type="checkbox" id="reg"> ${esc(u.regulation)}</label></header>
 <div class="main">
-<div class="flow"><svg id="svg" role="img" aria-label="${esc(u.production)}"><g fill="none" stroke="var(--pipe)" stroke-linecap="round" id="pipes"></g><g fill="none" stroke-linecap="round" id="dots"></g><g id="nodes"></g></svg></div>
+<div class="flow"><div class="seg styles" role="group" aria-label="${esc(u.flowStyle)}">${STYLES.map((k) => `<button data-k="${k}">${esc(u.styles[k])}</button>`).join("")}</div><svg id="svg" role="img" aria-label="${esc(u.production)}"></svg></div>
 <div class="pane"><div class="seg" role="tablist"><button role="tab" id="t-regl">${esc(u.settings)}</button><button role="tab" id="t-ond">${esc(u.inverters)}</button></div>
 <div class="body" id="b-regl" role="tabpanel"><div id="sets"></div></div>
 <div class="body" id="b-ond" role="tabpanel" hidden><ul class="list" id="invs" style="margin-top:0"></ul><button id="add">${esc(u.add)}</button></div>
@@ -243,6 +278,7 @@ class ZeroExportLimiterPanel extends HTMLElement {
     this.$("add").onclick = () => this.go("/config/integrations/integration/zero_export_limiter");
     this.$("undo").onclick = () => { this.draft = {}; this.errors = {}; this.sets(); this.bar(); };
     this.$("ok").onclick = () => this.save();
+    for (const b of r.querySelectorAll(".styles button")) b.onclick = () => this.pickStyle(b.dataset.k);
     this.$("mv").checked = this.moving;
     this.$("mv").onchange = (ev) => {
       this.moving = ev.target.checked;
@@ -337,6 +373,32 @@ class ZeroExportLimiterPanel extends HTMLElement {
     this.$("hm").textContent = this.W(house);
     this.$("ev").textContent = fmt(this.st(e.exported));
 
+    this.goal = {
+      p: out,
+      lim: invs.map((i) => this.power(i.limit_entity)),
+      t: prod, g: g ?? 0, h: Math.max(0, house ?? 0), known: g !== null, ...this.sky(prod),
+    };
+    if (!this.view) this.liveClassic(out, g, house);
+    else if (!this.moving || !this.now) this.jump();
+
+    invs.forEach((inv, i) => {
+      const max = inv.values.max_power;
+      const limit = this.power(inv.limit_entity);
+      const f = Math.min(1, out[i] / max);
+      const lf = limit === null ? 1 : Math.min(1, limit / max);
+      this.$(`u${i}`).style.width = `${f * 100}%`;
+      this.$(`l${i}`).style.left = `${lf * 100}%`;
+      this.$(`p${i}`).textContent = `${u.produced} ${this.W(out[i])}`;
+      this.$(`w${i}`).textContent = limit === null ? "—" : limit >= max - 2 ? u.noLimit : `${u.limit} ${this.W(limit)}`;
+      const last = this.st(inv.last_command)?.state;
+      const when = last && !Number.isNaN(Date.parse(last)) ? this.ago(Date.parse(last)) : u.never;
+      this.$(`a${i}`).textContent = `${this.W(max)} ${u.max} · ${u.lastCommand} ${when}`;
+    });
+  }
+
+  liveClassic(out, g, house) {
+    const u = this.t.ui;
+    const invs = this.info.inverters;
     this.put("hv", house);
     this.put("gn", g === null ? null : Math.abs(g));
     this.$("gt").textContent = g !== null && g < 0 ? u.export : u.import;
@@ -348,23 +410,51 @@ class ZeroExportLimiterPanel extends HTMLElement {
     }
     this.$("gn").style.fill = col;
     this.$("gc").setAttribute("stroke", g === null ? "var(--edge)" : col);
-
     invs.forEach((inv, i) => {
       const max = inv.values.max_power;
       const limit = this.power(inv.limit_entity);
-      const f = Math.min(1, out[i] / max);
-      const lf = limit === null ? 1 : Math.min(1, limit / max);
       this.put(`n${i}`, out[i]);
-      this.$(`r${i}`).setAttribute("width", Math.max(3, f * 128));
-      this.$(`k${i}`).setAttribute("transform", `translate(${lf * 128} 0)`);
-      this.$(`u${i}`).style.width = `${f * 100}%`;
-      this.$(`l${i}`).style.left = `${lf * 100}%`;
-      this.$(`p${i}`).textContent = `${u.produced} ${this.W(out[i])}`;
-      this.$(`w${i}`).textContent = limit === null ? "—" : limit >= max - 2 ? u.noLimit : `${u.limit} ${this.W(limit)}`;
-      const last = this.st(inv.last_command)?.state;
-      const when = last && !Number.isNaN(Date.parse(last)) ? this.ago(Date.parse(last)) : u.never;
-      this.$(`a${i}`).textContent = `${this.W(max)} ${u.max} · ${u.lastCommand} ${when}`;
+      this.$(`r${i}`).setAttribute("width", Math.max(3, Math.min(1, out[i] / max) * 128));
+      this.$(`k${i}`).setAttribute("transform", `translate(${(limit === null ? 1 : Math.min(1, limit / max)) * 128} 0)`);
     });
+  }
+
+  // Daylight (0-1) and clouds (0-1) for the house view.
+  sky(prod) {
+    const states = this._hass.states;
+    const sun = states["sun.sun"]?.state;
+    this.weather = states[this.weather] ? this.weather : Object.keys(states).find((id) => id.startsWith("weather."));
+    const w = states[this.weather]?.state ?? "";
+    const day = sun ? sun === "above_horizon" : prod > 3;
+    return {
+      sun: day ? 1 : 0,
+      cloud: /^(cloudy|fog|hail|lightning|pouring|rainy|snowy|exceptional)/.test(w) ? 1 : w === "partlycloudy" || w === "windy-variant" ? 0.45 : 0,
+    };
+  }
+
+  // Jump to the latest values (first drawing, or animations off).
+  jump() {
+    this.now = structuredClone(this.goal);
+    this.view.set(this.now);
+  }
+
+  // Glide towards the latest values; redraw only while something changes.
+  glide(dt) {
+    const k = Math.min(1, dt * 4);
+    let busy = this.now.known !== this.goal.known;
+    const near = (a, b, e) => {
+      if (a === null || b === null || a === b) { busy ||= a !== b; return b; }
+      busy = true;
+      return Math.abs(b - a) < e ? b : a + (b - a) * k;
+    };
+    const { now, goal } = this;
+    const next = { known: goal.known };
+    for (const key of ["p", "lim"]) next[key] = goal[key].map((v, i) => near(now[key][i], v, 0.3));
+    for (const key of ["t", "g", "h"]) next[key] = near(now[key], goal[key], 0.3);
+    for (const key of ["sun", "cloud"]) next[key] = near(now[key], goal[key], 0.01);
+    this.now = next;
+    if (busy) this.view.set(next);
+    this.view.move(dt, next);
   }
 
   ago(ms) {
@@ -386,7 +476,23 @@ class ZeroExportLimiterPanel extends HTMLElement {
 
   // ------------------------------------------------------------ diagram
   diagram() {
+    const svg = this.$("svg");
     const invs = this.info.inverters;
+    for (const b of this.shadowRoot.querySelectorAll(".styles button")) b.setAttribute("aria-pressed", String(b.dataset.k === this.flowStyle));
+    this.view = null;
+    this.now = null;
+    this.target = {};
+    this.shown = {};
+    const draw = invs.length ? VIEWS[this.flowStyle] : null;
+    svg.dataset.style = draw ? this.flowStyle : "classic";
+    if (draw) {
+      this.view = draw(svg, {
+        invs: invs.map((i) => ({ name: i.name, max: i.values.max_power, inputs: Math.max(1, Math.round(i.values.inputs || 1)) })),
+        u: this.t.ui, W: (v) => this.W(v),
+      });
+      return;
+    }
+    svg.innerHTML = `<g fill="none" stroke="var(--pipe)" stroke-linecap="round" id="pipes"></g><g fill="none" stroke-linecap="round" id="dots"></g><g id="nodes"></g>`;
     const n = invs.length;
     const width = Math.max(600, n * 190);
     const cx = width / 2;
@@ -421,13 +527,12 @@ class ZeroExportLimiterPanel extends HTMLElement {
       `<path d="M${cx - 12} 318l12-10 12 10v12h-24z" fill="none" stroke="var(--mut)" stroke-width="2" stroke-linejoin="round"/>
 <text class="h" x="${cx}" y="368" id="hv"></text><text class="l" x="${cx}" y="393">${esc(this.t.ui.home)}</text>` +
       card(cx, 486, 180, 88, "gc") + `<text class="v" x="${cx}" y="525" id="gn"></text><text class="l" x="${cx}" y="552" id="gt"></text>`;
-    this.target = {};
-    this.shown = {};
   }
 
   motion() {
-    if (!this.$("dots")) return;
-    this.$("dots").style.display = this.moving ? "" : "none";
+    if (!this.$("svg")) return;
+    if (this.$("dots")) this.$("dots").style.display = this.moving ? "" : "none";
+    if (this.view && this.goal) this.jump();
     this.shadowRoot.querySelector(".wrap").classList.toggle("still", !this.moving);
     for (const id in this.target) {
       this.shown[id] = this.target[id];
@@ -443,6 +548,11 @@ class ZeroExportLimiterPanel extends HTMLElement {
   frame(t) {
     const dt = Math.min(50, t - this.last) / 1000;
     this.last = t;
+    if (this.view) {
+      if (this.now) this.glide(dt);
+      this.raf = this.moving && this.isConnected ? requestAnimationFrame((x) => this.frame(x)) : null;
+      return;
+    }
     (this.flows || []).forEach((p, i) => {
       const g = this.$(`d${i}`);
       if (!g) return;

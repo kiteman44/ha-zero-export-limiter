@@ -114,7 +114,9 @@ The integration adds a **Zero Export Limiter** page to the sidebar
 (administrators only). It shows:
 
 - a live diagram of the power flows between the panels, the inverters, the
-  house and the grid, with each inverter's current limit;
+  house and the grid, with each inverter's current limit,
+  in five styles to choose from above it (the *House* style also follows the
+  sun and your weather entity, if any);
 - today's chart of grid power and production, with exported energy;
 - the *Mode* and *Regulation* controls;
 - every setting, grouped by purpose, with a plain-language explanation, what

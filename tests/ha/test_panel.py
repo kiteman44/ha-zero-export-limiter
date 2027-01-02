@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
+
 import pytest
 from homeassistant.components.frontend import DATA_PANELS
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import async_mock_service
+
+from custom_components.zero_export_limiter import panel
 
 from .test_integration import _setup, _states
 
@@ -35,7 +41,7 @@ async def test_panel_registered_and_removed(hass: HomeAssistant, ws) -> None:
 
 async def test_files_are_served(hass: HomeAssistant, ws, hass_client_no_auth) -> None:
     client = await hass_client_no_auth()
-    for name in ("panel.js", "i18n.js"):
+    for name in ("panel.js", "i18n.js", "flows.js"):
         assert (await client.get(f"/zero_export_limiter_panel/{name}")).status == 200
 
 
@@ -103,3 +109,11 @@ async def test_admin_only(hass: HomeAssistant, ws, hass_ws_client, hass_read_onl
     for command in ("info", "save"):
         await client.send_json_auto_id({"type": f"zero_export_limiter/{command}"})
         assert (await client.receive_json())["error"]["code"] == "unauthorized"
+
+
+def test_module_addresses_follow_the_version() -> None:
+    """Browsers must not mix files of two versions."""
+    root = Path(panel.__file__).parent
+    version = json.loads((root / "manifest.json").read_text(encoding="utf-8"))["version"]
+    source = (root / "frontend" / "panel.js").read_text(encoding="utf-8")
+    assert re.findall(r'from "\./\w+\.js\?v=([^"]+)"', source) == [version, version]

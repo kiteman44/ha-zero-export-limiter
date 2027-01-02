@@ -124,7 +124,9 @@ Die Integration fügt der Seitenleiste eine Seite **Zero Export Limiter**
 hinzu (nur für Administratoren). Sie zeigt:
 
 - ein Live-Schema der Energieflüsse zwischen Modulen, Wechselrichtern, Haus
-  und Netz, mit dem aktuellen Limit jedes Wechselrichters;
+  und Netz, mit dem aktuellen Limit jedes Wechselrichters, in fünf Stilen,
+  die direkt darüber wählbar sind (der Stil *Haus* folgt auch der Sonne und
+  Ihrer Wetter-Entität, falls vorhanden);
 - den Tagesverlauf von Netzleistung und Erzeugung sowie die eingespeiste
   Energie;
 - die Steuerelemente *Modus* und *Regelung*;

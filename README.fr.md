@@ -120,7 +120,9 @@ L'intégration ajoute une page **Zero Export Limiter** dans la barre latérale
 (administrateurs uniquement). Elle affiche :
 
 - un schéma en direct des flux d'énergie entre les panneaux, les onduleurs,
-  la maison et le réseau, avec la limite actuelle de chaque onduleur ;
+  la maison et le réseau, avec la limite actuelle de chaque onduleur,
+  en cinq styles à choisir juste au-dessus (le style *Maison* suit aussi le
+  soleil et votre entité météo, s'il y en a une) ;
 - la courbe du jour (réseau et production) et l'énergie injectée ;
 - les commandes *Mode* et *Régulation* ;
 - tous les réglages, classés par rôle, avec une explication en langage
